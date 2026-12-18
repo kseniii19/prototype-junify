@@ -1,0 +1,1630 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Прототип платформы JunifAI</title>
+<meta name="claude:search" content="Кликабельный прототип платформы JunifAI: кабинет руководителя (вакансия, материалы компании, правила, программа, спорные вопросы, кандидаты) и кабинет специалиста с теорией, заданиями и чек-листом. Плоские синие и розовые заливки, шрифт Onest.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --blue: #1A3BC4; --blue-d: #142E9E; --pink: #F8D3F8; --mag: #C41AAA; --ink: #141E47; --muted: #6E7694;
+  --ice: #DCE6FF; --soft: #F1F4FB; --white: #fff;
+  --font: "Onest", "Segoe UI", system-ui, sans-serif; --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--ice); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* шапка */
+.top { position: sticky; top: 0; z-index: 30; background: var(--white); }
+.top-in { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -.01em; }
+.logo svg { width: 30px; height: 30px; flex: none; }
+.switch { display: inline-flex; padding: 4px; border-radius: 9999px; background: var(--ice); }
+.switch button { border: 0; background: transparent; padding: 9px 20px; border-radius: 9999px; font-weight: 600; font-size: .95rem; cursor: pointer; color: var(--ink); transition: background-color .2s, color .2s; }
+.switch button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+
+/* каркас */
+.app { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 24px; align-items: start; }
+.side { background: var(--white); border-radius: 28px; padding: 20px; position: sticky; top: 88px; }
+.side h3 { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 8px 12px; }
+.nav { display: grid; gap: 6px; }
+.nav button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: transparent; padding: 12px 14px; border-radius: 9999px; font-weight: 600; font-size: .98rem; cursor: pointer; transition: background-color .2s; }
+.nav button:hover { background: var(--soft); }
+.nav button[aria-current="true"] { background: var(--blue); color: #fff; }
+.nav .n { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--ice); font-size: .8rem; font-weight: 700; color: var(--ink); }
+.nav button[aria-current="true"] .n { background: #fff; color: var(--blue); }
+.nav .bd { margin-left: auto; min-width: 24px; height: 24px; padding: 0 7px; display: grid; place-items: center; border-radius: 9999px; background: var(--mag); color: #fff; font-size: .78rem; font-weight: 700; }
+.mnav-btn { display: none; }
+
+.main { min-width: 0; display: grid; gap: 20px; }
+.steps { background: var(--white); border-radius: 28px; padding: 18px 24px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.step { display: grid; justify-items: center; gap: 8px; text-align: center; border: 0; background: transparent; cursor: pointer; padding: 4px 2px; font-size: .84rem; font-weight: 600; color: var(--muted); position: relative; }
+.step i { width: 18px; height: 18px; border-radius: 5px; rotate: 45deg; background: var(--ice); transition: background-color .3s; }
+.step.done i { background: var(--blue); }
+.step.cur i { background: var(--pink); outline: 3px solid var(--blue); outline-offset: 0; }
+.step.cur, .step.done { color: var(--ink); }
+
+.card { background: var(--white); border-radius: 28px; padding: clamp(20px, 3vw, 32px); display: grid; gap: 18px; }
+.card > h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.12; }
+.lead { color: var(--muted); max-width: 62ch; }
+.sub-h { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; }
+.tag { display: inline-block; padding: 4px 12px; border-radius: 9999px; background: var(--pink); font-size: .8rem; font-weight: 600; }
+
+/* кнопки */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border: 0; border-radius: 9999px; background: var(--blue); color: #fff; font-weight: 600; font-size: 1rem; cursor: pointer; text-decoration: none; transition: transform .2s var(--ease), filter .2s; }
+.btn:hover { filter: brightness(.94); transform: scale(1.03); }
+.btn:active { transform: scale(.97); }
+.btn.sec { background: var(--ice); color: var(--ink); }
+.btn.pk { background: var(--pink); color: var(--ink); }
+.btn.mag { background: var(--mag); color: #fff; }
+.btn.sm { min-height: 40px; padding: 0 18px; font-size: .92rem; }
+.btn[disabled] { opacity: .45; cursor: default; transform: none; filter: none; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* поля */
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.f { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+.f input, .f select, .f textarea, textarea.ed { font: 500 1rem/1.4 var(--font); color: var(--ink); background: var(--soft); border: 0; border-radius: 16px; padding: 0 18px; min-height: 52px; width: 100%; }
+.f select { appearance: none; -webkit-appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%231A3BC4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; cursor: pointer; }
+textarea.ed { padding: 14px 18px; min-height: 96px; resize: vertical; }
+.f.wide { grid-column: 1 / -1; }
+
+/* плитки материалов */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tile { display: grid; gap: 10px; justify-items: start; text-align: left; padding: 22px; border: 0; border-radius: 24px; background: var(--soft); cursor: pointer; transition: background-color .2s, transform .25s var(--ease); font-weight: 600; font-size: 1.02rem; }
+.tile:hover { background: var(--ice); transform: translateY(-3px); }
+.tile .ic { width: 48px; height: 48px; border-radius: 16px; background: var(--white); display: grid; place-items: center; }
+.tile .ic svg { width: 24px; height: 24px; fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tile small { font-weight: 400; color: var(--muted); font-size: .88rem; }
+
+/* загрузка */
+.load { display: flex; align-items: center; gap: 14px; padding: 22px; border-radius: 24px; background: var(--soft); font-weight: 600; }
+.dms { display: inline-flex; gap: 6px; }
+.dms i { width: 11px; height: 11px; border-radius: 3px; rotate: 45deg; background: var(--blue); animation: pulse 1s infinite var(--ease); }
+.dms i:nth-child(2) { animation-delay: .15s; } .dms i:nth-child(3) { animation-delay: .3s; }
+@keyframes pulse { 0%, 100% { opacity: .25; scale: .7; } 50% { opacity: 1; scale: 1; } }
+
+/* расшифровка и правила */
+.script { background: var(--soft); border-radius: 22px; padding: 20px 22px; display: grid; gap: 10px; font-size: .96rem; }
+.script p b { font-weight: 700; }
+.rules { display: grid; gap: 12px; }
+.rule { display: grid; gap: 12px; padding: 18px 20px; border-radius: 22px; background: var(--soft); }
+.rule.ok { background: var(--ice); }
+.rule-t { display: flex; gap: 14px; align-items: flex-start; }
+.rule-t .num { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--white); font-weight: 700; font-size: .88rem; }
+.rule-t p { font-weight: 500; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.chip.blue { background: var(--blue); color: #fff; }
+.chip.pink { background: var(--pink); }
+.chip.ice { background: var(--ice); }
+.chip.mag { background: var(--mag); color: #fff; }
+
+/* программа */
+.cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.panel { background: var(--soft); border-radius: 24px; padding: 20px; display: grid; gap: 12px; }
+.lesson { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: var(--white); }
+.lesson .ln { flex: none; width: 34px; height: 34px; border-radius: 12px; background: var(--ice); display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+.lesson b { display: block; font-weight: 600; line-height: 1.3; }
+.lesson span { font-size: .84rem; color: var(--muted); }
+.task { background: var(--white); border-radius: 18px; overflow: hidden; }
+.task > button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; border: 0; background: transparent; cursor: pointer; font-weight: 600; }
+.task > button::after { content: "+"; margin-left: auto; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 700; transition: rotate .25s var(--ease); }
+.task.open > button::after { rotate: 45deg; }
+.task-b { padding: 0 16px 16px 58px; display: grid; gap: 8px; font-size: .94rem; }
+.task-b .src { color: var(--muted); font-size: .86rem; }
+.dm { display: flex; align-items: flex-start; gap: 12px; }
+.dm::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 2px; background: var(--blue); rotate: 45deg; margin-top: .55em; }
+.check { display: grid; gap: 10px; }
+.check label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-weight: 500; font-size: .95rem; }
+.check input { appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 1px 0 0; border-radius: 7px; background: var(--white); cursor: pointer; display: grid; place-items: center; }
+.check input:checked { background: var(--blue); }
+.check input:checked::after { content: ""; width: 9px; height: 5px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; rotate: -45deg; margin-top: -2px; }
+.done-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; padding: 16px 20px; border-radius: 22px; background: var(--pink); font-weight: 600; }
+.ok-plate { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 9999px; background: var(--blue); color: #fff; font-weight: 600; }
+.ok-plate svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* вопросы */
+.qs { display: grid; gap: 16px; }
+.q { background: var(--soft); border-radius: 24px; padding: 22px; display: grid; gap: 14px; }
+.q h4 { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
+.q .why { background: var(--white); border-radius: 18px; padding: 14px 16px; font-size: .94rem; }
+.q .why b { display: block; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.q.closed { background: var(--pink); padding: 16px 22px; grid-template-columns: auto 1fr; align-items: center; }
+.q.closed .ok-ic { width: 30px; height: 30px; border-radius: 50%; background: var(--blue); display: grid; place-items: center; }
+.q.closed .ok-ic svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.q.closed b { font-weight: 700; display: block; }
+.q.closed span { font-size: .9rem; }
+
+/* кандидаты */
+.pay { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pay > div { background: var(--soft); border-radius: 22px; padding: 18px 20px; display: grid; gap: 4px; }
+.pay > div:nth-child(1) { background: var(--pink); }
+.pay small { font-size: .86rem; color: var(--ink); font-weight: 500; }
+.pay b { font-size: 1.7rem; font-weight: 800; letter-spacing: -.02em; }
+.tbl { display: grid; gap: 0; }
+.tr { display: grid; grid-template-columns: minmax(150px, 1.4fr) minmax(130px, 1.2fr) 90px 120px minmax(190px, 1.1fr); gap: 12px; align-items: center; padding: 14px 6px; border-top: 3px solid var(--ice); }
+.tr.th { border-top: 0; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-block: 4px 10px; }
+.tr .nm { font-weight: 600; }
+.bar { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .92rem; }
+.bar i { flex: 1; height: 12px; border-radius: 6px; background: var(--ice); overflow: hidden; display: block; }
+.bar i s { display: block; height: 100%; border-radius: 6px; background: var(--blue); }
+.er.hi { color: var(--mag); font-weight: 700; }
+
+/* специалист */
+.sp { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+.pr-n { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+.pbar { height: 14px; border-radius: 7px; background: var(--ice); overflow: hidden; margin: 12px 0 6px; }
+.pbar i { display: block; height: 100%; border-radius: 7px; background: var(--blue); transition: width .6s var(--ease); }
+.topics { display: grid; gap: 8px; margin-top: 14px; }
+.topics li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 9999px; font-weight: 600; font-size: .92rem; background: var(--soft); }
+.topics li i { flex: none; width: 12px; height: 12px; border-radius: 3px; rotate: 45deg; background: var(--ice); outline: 0; }
+.topics li.done i { background: var(--blue); }
+.topics li.cur { background: var(--ice); } .topics li.cur i { background: var(--pink); outline: 3px solid var(--blue); }
+.cond { background: var(--soft); border-radius: 22px; padding: 18px 20px; display: grid; gap: 10px; }
+.cond .bub { background: var(--white); border-radius: 20px; padding: 14px 18px; font-weight: 500; }
+.res { display: grid; gap: 12px; }
+.res > div { border-radius: 22px; padding: 16px 20px; display: grid; gap: 4px; }
+.res .good { background: var(--ice); } .res .bad { background: var(--pink); }
+.res b { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.res .bad b { color: var(--mag); }
+.res .rl { background: var(--soft); }
+.res .rl button { justify-self: start; border: 0; background: var(--white); padding: 8px 16px; border-radius: 9999px; font-weight: 600; font-size: .92rem; cursor: pointer; color: var(--blue); }
+
+/* уведомление */
+.toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; width: min(340px, calc(100vw - 32px)); background: var(--white); border-radius: 24px; padding: 14px 16px; display: grid; grid-template-columns: 42px minmax(0, 1fr) 28px; gap: 12px; align-items: start; translate: 0 130%; opacity: 0; transition: translate .5s var(--ease), opacity .4s; pointer-events: none; outline: 3px solid var(--ice); }
+.toast.on { translate: 0 0; opacity: 1; pointer-events: auto; }
+.toast .av { width: 42px; height: 42px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 800; }
+.toast b { display: block; font-size: .85rem; font-weight: 700; color: var(--blue); }
+.toast p { font-weight: 600; font-size: .95rem; line-height: 1.3; margin: 2px 0 6px; }
+.toast a { font-weight: 600; font-size: .9rem; color: var(--blue); cursor: pointer; text-decoration: none; }
+.toast .x { border: 0; background: var(--soft); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-weight: 700; line-height: 1; }
+
+.proto { text-align: center; font-size: .8rem; color: var(--muted); padding: 8px 0 0; }
+
+
+/* материалы: настоящая загрузка */
+.panel-in { background: var(--soft); border-radius: 24px; padding: 20px; display: grid; gap: 14px; }
+.panel-in textarea.ed { min-height: 160px; }
+.hint { font-size: .88rem; color: var(--muted); }
+.fileb { position: relative; }
+.fileb input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.shared { display: grid; gap: 10px; }
+.sh-i { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 18px; border-radius: 20px; background: var(--soft); }
+.sh-i b { font-weight: 600; flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.sh-i span.d { font-size: .82rem; color: var(--muted); }
+.note-err { padding: 14px 18px; border-radius: 18px; background: var(--pink); font-weight: 500; font-size: .94rem; }
+.rec-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; rotate: 45deg; background: var(--mag); animation: pulse 1s infinite var(--ease); }
+.tile.act { background: var(--ice); }
+
+.lecs { display: grid; gap: 8px; margin-top: 14px; }
+.lecs button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; padding: 11px 14px; border-radius: 9999px; background: var(--pink); font-weight: 600; font-size: .92rem; cursor: pointer; }
+.lecs button.cur { background: var(--blue); color: #fff; }
+.lecs button i { flex: none; width: 12px; height: 12px; border-radius: 3px; rotate: 45deg; background: var(--white); }
+.lecs button.read i { background: var(--blue); } .lecs button.cur.read i { background: #fff; }
+.lec-b { display: grid; gap: 14px; max-width: 64ch; font-size: 1.02rem; line-height: 1.6; }
+.lec-b h3 { font-size: 1.1rem; font-weight: 700; margin-top: 6px; }
+.lec-ex { background: var(--ice); border-radius: 20px; padding: 16px 20px; display: grid; gap: 6px; }
+.lec-ex b { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
+.res .part { background: var(--ice); }
+.res .empty { background: var(--pink); }
+/* материалы, правила и программа без внешнего ИИ */
+.drop { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; padding: 28px 20px; border-radius: 24px; background: var(--ice); cursor: pointer; outline: 3px dashed transparent; outline-offset: -3px; transition: background-color .2s, outline-color .2s; }
+.drop.over { background: var(--pink); outline-color: var(--blue); }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.drop .ic { width: 48px; height: 48px; border-radius: 16px; background: var(--white); display: grid; place-items: center; }
+.drop .ic svg { width: 24px; height: 24px; fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.drop small { color: var(--muted); }
+.mats, .rbox { display: grid; gap: 12px; }
+.mat { background: var(--soft); border-radius: 22px; padding: 16px 18px; display: grid; gap: 10px; }
+.mat-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mat-h b { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.sec-t { font-size: 1.02rem; font-weight: 700; color: var(--blue); margin-top: 6px; }
+.rc { background: var(--soft); border-radius: 22px; padding: 16px 18px; display: grid; gap: 10px; }
+.rc.ok { background: var(--ice); } .rc.ok .chip.ice { background: var(--white); } .rc.ok .btn.sec { background: var(--white); } .qz .tag { justify-self: start; } .rc.contra { outline: 3px solid var(--mag); } .rc.edit { background: var(--white); outline: 3px solid var(--ice); }
+.rc-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rc-top .num { width: 28px; height: 28px; border-radius: 9px; background: var(--white); display: grid; place-items: center; font-weight: 700; font-size: .84rem; }
+.rc-line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-weight: 500; }
+.rc-line i { font-style: normal; color: var(--blue); font-weight: 700; }
+.rc-line b { background: var(--white); padding: 2px 12px; border-radius: 9999px; font-size: .9rem; }
+.tip { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--pink); border-radius: 16px; padding: 10px 14px; font-size: .92rem; font-weight: 500; }
+.tip.bad { background: var(--mag); color: #fff; }
+.srcs { background: var(--white); border-radius: 16px; padding: 10px 14px; font-size: .88rem; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 9999px; background: var(--ice); justify-self: start; }
+.seg button { border: 0; background: transparent; padding: 10px 18px; border-radius: 9999px; font-weight: 600; cursor: pointer; font-size: .95rem; color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.prog { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
+.chaps { display: grid; gap: 6px; background: var(--soft); border-radius: 24px; padding: 12px; }
+.chap { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 12px; border-radius: 18px; cursor: pointer; font-weight: 600; font-size: .9rem; }
+.chap.cur { background: var(--white); }
+.chap i { flex: none; width: 12px; height: 12px; border-radius: 3px; rotate: 45deg; background: var(--ice); }
+.chap i.on { background: var(--blue); } .chap.cur i { background: var(--pink); outline: 3px solid var(--blue); } .chap.cur i.on { background: var(--blue); }
+.chap span { flex: 1; min-width: 0; } .chap em { font-style: normal; font-size: .8rem; color: var(--muted); }
+.pc { display: grid; gap: 12px; min-width: 0; }
+.bar2 { height: 12px; border-radius: 6px; background: var(--ice); overflow: hidden; }
+.bar2 i { display: block; height: 100%; background: var(--blue); border-radius: 6px; transition: width .5s var(--ease); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { border: 0; background: var(--soft); padding: 9px 18px; border-radius: 9999px; font-weight: 600; cursor: pointer; font-size: .92rem; color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--blue); color: #fff; }
+.tb { display: grid; gap: 14px; }
+.dml { display: grid; gap: 10px; } .dml .dm { font-size: .98rem; }
+.grey { color: var(--muted); font-weight: 400; font-size: .82rem; } .block { display: block; }
+.src { font-size: .78rem; color: var(--muted); }
+.when { font-weight: 600; background: var(--pink); border-radius: 16px; padding: 10px 14px; }
+.qz { background: var(--soft); border-radius: 22px; padding: 18px 20px; display: grid; gap: 12px; }
+.qz h4 { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; border: 0; background: var(--white); padding: 12px 18px; border-radius: 9999px; font-weight: 500; cursor: pointer; font-size: .95rem; color: var(--ink); transition: transform .2s var(--ease); }
+.opt:hover:not([disabled]) { transform: scale(1.01); }
+.opt.good { background: var(--blue); color: #fff; } .opt.bad { background: var(--pink); outline: 3px solid var(--mag); } .opt[disabled] { cursor: default; }
+.why { border-radius: 18px; padding: 12px 16px; display: grid; gap: 4px; font-size: .94rem; }
+.why.g { background: var(--ice); } .why.b { background: var(--pink); }
+.why b { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; } .why.b b { color: var(--mag); } .why small { color: var(--muted); }
+.sub-s { font-weight: 700; }
+.vis { background: var(--white); border-radius: 18px; padding: 14px 16px; display: grid; gap: 8px; }
+.vc { display: grid; gap: 6px; } .vc li { display: flex; gap: 10px; align-items: center; }
+.vc li i { width: 10px; height: 10px; border-radius: 2px; rotate: 45deg; background: var(--blue); flex: none; } .vc li.n i { background: var(--mag); } .vc li em { margin-left: auto; font-style: normal; color: var(--muted); }
+.ph3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ph3 figure { margin: 0; display: grid; gap: 6px; justify-items: center; align-content: end; } .ph3 figcaption { font-size: .84rem; color: var(--muted); }
+.pho { width: 100%; background: var(--ice); border-radius: 14px; position: relative; display: grid; place-items: center; }
+.pho.a, .pho.b { aspect-ratio: 3 / 4; } .pho.c { aspect-ratio: 4 / 3; }
+.pho::before { content: ""; width: 46%; aspect-ratio: 1; border-radius: 30% 30% 12% 12%; background: var(--blue); } .pho.b::before { display: none; }
+.pill { position: absolute; top: 8px; left: 8px; background: var(--mag); color: #fff; font-weight: 700; font-size: .78rem; padding: 3px 10px; border-radius: 9999px; }
+.qr { display: grid; grid-template-columns: repeat(8, 1fr); width: 58%; aspect-ratio: 1; background: #fff; padding: 4px; border-radius: 8px; }
+.qr s { background: #fff; } .qr s.k { background: var(--ink); }
+.ftb { display: grid; gap: 4px; overflow-x: auto; }
+.fr { display: grid; grid-template-columns: minmax(130px, 1.6fr) repeat(5, minmax(56px, 1fr)); gap: 8px; padding: 6px 4px; font-size: .88rem; min-width: 440px; }
+.fr.fh { font-weight: 600; color: var(--muted); font-size: .78rem; }
+@media (max-width: 900px) { .prog { grid-template-columns: minmax(0, 1fr); } .chaps { grid-auto-flow: row; } }
+
+@media (max-width: 900px) {
+  .app, .sp { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
+  .side { position: static; padding: 12px; }
+  .side h3 { display: none; }
+  .mnav-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 20px; border: 0; border-radius: 9999px; background: var(--blue); color: #fff; font-weight: 600; font-size: 1rem; cursor: pointer; }
+  .mnav-btn::after { content: ""; width: 10px; height: 10px; border-right: 3px solid #fff; border-bottom: 3px solid #fff; rotate: 45deg; margin-top: -4px; transition: rotate .25s; }
+  .mnav-btn[aria-expanded="true"]::after { rotate: -135deg; margin-top: 4px; }
+  .nav { display: none; margin-top: 10px; } .nav.open { display: grid; }
+  .steps { padding: 14px 10px; } .step { font-size: .7rem; }
+  .fields, .tiles, .cols2, .pay { grid-template-columns: minmax(0, 1fr); }
+  .tr { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  .tr.th { display: none; }
+  .tr .nm { grid-column: 1; } .tr .st { grid-column: 2; justify-self: end; }
+  .tr .bar { grid-column: 1 / -1; } .tr .er { grid-column: 1; font-size: .9rem; } .tr .ac { grid-column: 1 / -1; }
+  .top-in { padding: 10px 14px; } .switch button { padding: 8px 14px; font-size: .88rem; }
+  .task-b { padding-left: 16px; }
+}
+@media (max-width: 480px) { .logo { font-size: 0; gap: 0; } .logo svg { width: 28px; height: 28px; } .switch button { padding: 8px 12px; font-size: .84rem; } .step span { display: none; } .sp .main { order: -1; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ==== v2: спокойнее и понятнее ==== */
+.btn:hover { transform: none; }
+.btn:active { transform: scale(.98); }
+.lnk { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 2px; font: 600 .92rem/1.2 var(--font); color: var(--blue); cursor: pointer; }
+.lnk svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lnk:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lnk.muted { color: var(--muted); font-weight: 500; }
+.lnk.rec { color: var(--mag); }
+.gap-s { gap: 4px 18px; }
+.xbtn { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--white); color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.xbtn:hover { background: var(--pink); color: var(--ink); }
+.hint.err { color: var(--mag); }
+.demo { text-align: center; color: var(--muted); font-size: .92rem; }
+.sst { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: var(--soft); border-radius: 9999px; padding: 6px; }
+.sst-i { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 9999px; background: transparent; font: 600 .9rem/1.15 var(--font); color: var(--muted); cursor: pointer; padding: 0 10px; text-align: left; }
+.sst-i span { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; transform: rotate(45deg); display: grid; place-items: center; background: var(--white); font-size: .78rem; }
+.sst-i span { line-height: 1; transform: none; position: relative; background: none !important; }
+.sst-i span::before { content: ''; position: absolute; inset: 1px; border-radius: 6px; transform: rotate(45deg); background: var(--white); z-index: -1; }
+.sst-i span { z-index: 0; isolation: isolate; }
+.sst-i.on span::before { background: #fff; }
+.sst-i.on { background: var(--blue); color: #fff; }
+.sst-i.on span { background: #fff; color: var(--blue); }
+.sst-i[disabled] { opacity: .45; cursor: default; }
+.stage { display: grid; gap: 16px; }
+.flash { justify-self: start; padding: 10px 16px; border-radius: 14px; background: var(--blue); color: #fff; font-weight: 600; font-size: .92rem; animation: flin .25s ease; }
+@keyframes flin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.mlist { display: grid; gap: 8px; }
+.mrow { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--soft); border-radius: 18px; padding: 10px 12px 10px 10px; transition: background .4s; }
+.mrow.fresh { background: var(--ice); }
+.mrow .mic { width: 40px; height: 40px; border-radius: 12px; background: var(--white); display: grid; place-items: center; font-weight: 700; font-size: .72rem; color: var(--blue); }
+.mrow .mic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mrow.ok .mic { background: var(--blue); color: #fff; }
+.mrow.err .mic { background: var(--mag); color: #fff; font-size: 1rem; }
+.mname { min-width: 0; display: grid; gap: 2px; }
+.mname b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mname small { color: var(--muted); font-size: .84rem; display: flex; align-items: center; gap: 6px; }
+.mrow.err .mname small { color: var(--mag); }
+.mact { display: flex; align-items: center; gap: 6px; }
+.mtext { grid-column: 1 / -1; display: grid; gap: 6px; }
+.mtext textarea.ed { min-height: 180px; padding: 14px 16px; background: var(--white); }
+.spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ice); border-top-color: var(--blue); animation: sp .8s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.nextbar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; padding: 14px 14px 14px 22px; border-radius: 9999px; background: var(--pink); font-weight: 600; }
+.panel-in textarea.ed { padding: 14px 16px; background: var(--white); }
+textarea.ed.sm { min-height: 90px; padding: 12px 16px; }
+.rsum { display: grid; gap: 10px; background: var(--soft); border-radius: 22px; padding: 18px 20px; }
+.pbar { height: 8px; border-radius: 9999px; background: var(--white); overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--blue); border-radius: inherit; transition: width .3s; }
+.seg.sm button { min-height: 38px; font-size: .88rem; }
+.rsec { display: grid; gap: 8px; }
+.sec-t small { color: var(--muted); font-weight: 500; font-size: .85rem; margin-left: 6px; }
+.rc2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: start; background: var(--soft); border-radius: 20px; padding: 14px 14px 14px 18px; }
+.rc2.ok { background: var(--ice); }
+.rc2.edit { grid-template-columns: minmax(0, 1fr); background: var(--white); outline: 3px solid var(--ice); }
+.rmain { display: grid; gap: 4px; min-width: 0; justify-items: start; }
+.rtxt { font-weight: 500; line-height: 1.4; }
+.rsrc { font-size: .8rem; color: var(--muted); }
+.rsrc b { color: var(--mag); font-weight: 600; }
+.rw { font-size: .86rem; color: var(--ink); background: var(--pink); border-radius: 12px; padding: 4px 4px 4px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 4px; }
+.rw.bad { background: var(--mag); color: #fff; padding: 6px 12px; }
+.ract { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; justify-content: flex-end; max-width: 300px; }
+.okbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 9999px; border: 0; background: var(--white); color: var(--blue); font: 600 .88rem/1 var(--font); cursor: pointer; }
+.okbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.okbtn[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.ty { display: inline-block; padding: 3px 10px; border-radius: 9999px; font-size: .74rem; font-weight: 700; background: var(--white); color: var(--blue); }
+.ty.proh { background: var(--mag); color: #fff; }
+.ty.allow { background: var(--pink); color: var(--ink); }
+.ty.rec { background: var(--white); color: var(--muted); }
+.sklist { display: grid; gap: 6px; max-height: 420px; overflow: auto; }
+.skr { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: var(--soft); border-radius: 14px; padding: 8px 8px 8px 14px; font-size: .9rem; }
+.qq { margin: 0; padding: 14px 18px; border-radius: 16px; background: var(--ice); font-weight: 600; line-height: 1.4; }
+.qq::before { content: '«'; } .qq::after { content: '»'; }
+.tnav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tdots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.tdot { width: 12px; height: 12px; border: 0; padding: 0; border-radius: 3px; transform: rotate(45deg); background: var(--ice); cursor: pointer; }
+.tdot.dn { background: var(--pink); } .tdot.on { background: var(--blue); }
+.side .n.dn { background: var(--blue); color: #fff; }
+.side [aria-current="true"] .n.dn { background: #fff; color: var(--blue); }
+@media (max-width: 720px) {
+  .sst { grid-template-columns: minmax(0, 1fr); border-radius: 22px; }
+  .sst-i { justify-content: flex-start; }
+  .nextbar { border-radius: 22px; padding: 14px 16px; }
+  .nextbar .btn { width: 100%; }
+  .rc2 { grid-template-columns: minmax(0, 1fr); }
+  .seg.sm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 18px; justify-self: stretch; }
+  .seg.sm button { padding: 8px 4px; font-size: .78rem; border-radius: 14px; line-height: 1.15; }
+  .tnav .btn { padding: 0 14px; }
+  .ract { justify-content: flex-start; max-width: none; }
+}
+.pov { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pov > div { background: var(--soft); border-radius: 20px; padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.pov b { color: var(--blue); font-size: .85rem; font-weight: 700; }
+.pov span { font-weight: 700; }
+.pov small { color: var(--muted); font-size: .84rem; line-height: 1.35; }
+@media (max-width: 720px) { .pov { grid-template-columns: minmax(0, 1fr); } }
+.sp1 { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display: grid; gap: 20px; }
+.ask { margin-top: 8px; background: var(--soft); border-radius: 22px; padding: 18px 20px; display: grid; gap: 10px; }
+.askr { background: var(--white); border-radius: 16px; padding: 10px 14px; display: grid; gap: 4px; }
+.askr small b { color: var(--blue); }
+.tr.me { background: var(--ice); border-radius: 16px; }
+.grey.block { display: block; }
+@media (max-width: 720px) { .seg:not(.sm) { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; border-radius: 18px; } .seg:not(.sm) button { border-radius: 14px; padding: 10px 8px; font-size: .84rem; line-height: 1.2; } }
+
+/* ==== v5: единый стиль. Синий = действие и текущее состояние. Розовый = требует внимания. Маджента = ошибка или запрет. Остальное нейтральное ==== */
+:root { --soft: #F2F5FD; --ice: #DEE5FD; --line: #E6EBFA; }
+.card { gap: 20px; }
+.card > h2 { font-size: 2rem; }
+.lead { font-size: 1rem; }
+.hint { font-size: .86rem; }
+.sub-h { font-size: 1.2rem; }
+.sec-t { color: var(--ink) !important; font-size: 1rem; }
+/* кнопки: три вида */
+.btn { min-height: 46px; padding: 0 24px; font-size: .98rem; }
+.btn.sm { min-height: 38px; padding: 0 16px; font-size: .9rem; }
+.btn.sec, .btn.pk { background: var(--soft); color: var(--blue); }
+.btn.mag { background: var(--mag); color: #fff; }
+.rsum .btn.sec, .q .btn.sec, .qz .btn.sec, .ask .btn.sec, .panel-in .btn.sec, .nextbar .btn.sec, .done-bar .btn.sec, .tr .btn.sec, .tnav .btn.sec { background: var(--white); }
+/* метки: нейтральные */
+.tag, .q .tag, .qz .tag { background: var(--white); color: var(--blue); font-size: .76rem; font-weight: 700; padding: 4px 12px; }
+.card > .tag { background: var(--soft); }
+.chip.pink { background: var(--ice); color: var(--blue); }
+.chip.ice { background: var(--soft); color: var(--muted); }
+/* все переключатели выглядят одинаково */
+.seg, .sst, .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 9999px; background: var(--soft); justify-self: start; }
+.sst { display: grid; justify-self: stretch; }
+.seg button, .tabs button, .sst-i { background: transparent; border: 0; padding: 0 18px; min-height: 40px; border-radius: 9999px; font-weight: 600; font-size: .92rem; color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"], .tabs button[aria-selected="true"], .sst-i.on { background: var(--blue); color: #fff; }
+.sst-i[disabled] { color: var(--muted); }
+/* нижние панели действий: нейтральные */
+.nextbar, .done-bar { background: var(--soft); font-weight: 600; }
+.when { background: var(--soft); }
+/* карточки внутри: один нейтральный фон */
+.rsum, .qz, .q, .ask, .panel-in, .chaps, .pov > div, .pay > div, .mrow, .rc2, .skr { background: var(--soft); }
+.rc2.ok, .mrow.ok, .mrow.fresh { background: var(--ice); }
+.pay > div:nth-child(1) { background: var(--soft); }
+.pay > div:nth-child(1) b { color: var(--blue); }
+.pay small { color: var(--muted); }
+.q.closed { background: var(--ice); }
+.chap.cur i { background: var(--white); outline: 3px solid var(--blue); outline-offset: -3px; }
+.qq { background: var(--white); }
+/* ответы */
+.opt { background: var(--white); }
+.opt.good { background: var(--blue); color: #fff; }
+.opt.bad { background: var(--white); outline: 3px solid var(--mag); outline-offset: -3px; color: var(--mag); }
+.why.g { background: var(--white); } .why.g b { color: var(--blue); }
+.why.b { background: var(--white); } .why.b b { color: var(--mag); }
+/* таблица кандидатов без линий */
+.tbl { gap: 6px; }
+.tr { border-top: 0 !important; background: var(--soft); border-radius: 16px; padding: 12px 14px; }
+.tr.th { background: transparent; padding: 0 14px 4px; }
+.tr.me { background: var(--ice); }
+/* боковое меню специалиста */
+.pbox2 { background: var(--soft); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; display: grid; gap: 4px; }
+.pbox2 b { font-size: 1.6rem; font-weight: 800; color: var(--blue); line-height: 1; }
+.pbox2 span, .pbox2 small { color: var(--muted); font-size: .84rem; font-weight: 600; }
+.pbox2 .bar2 { margin: 6px 0 2px; height: 8px; background: var(--white); }
+.nav .nt { flex: 1; min-width: 0; line-height: 1.25; }
+.nav .nt small { display: block; font-size: .76rem; font-weight: 500; opacity: .75; }
+/* предупреждения: розовый */
+.rw { background: var(--pink); }
+.flash { background: var(--ink); }
+@media (max-width: 720px) { .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-self: stretch; } .tabs button { padding: 0 6px; font-size: .84rem; } .side .pbox2 { display: none; } .card > h2 { font-size: 1.6rem; } .sst { border-radius: 22px; } }
+
+/* v6: шире и свободнее */
+.top-in { max-width: 1600px; padding-inline: 32px; }
+.app { max-width: 1600px; padding: 28px 32px 48px; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; }
+.card { padding: clamp(24px, 3vw, 40px); gap: 24px; }
+.prog { grid-template-columns: 300px minmax(0, 1fr); gap: 28px; }
+.pc { gap: 16px; }
+.dml { gap: 16px; }
+.rc2 { padding: 16px 18px 16px 22px; }
+@media (max-width: 720px) { .top-in { padding-inline: 14px; } .app { padding: 16px 14px 32px; gap: 16px; } }
+
+/* v7 */
+.hrow { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-start; justify-content: space-between; }
+.hrow > div:first-child { display: grid; gap: 8px; max-width: 760px; }
+.pov2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pov2 button { text-align: left; border: 0; cursor: pointer; background: var(--soft); border-radius: 22px; padding: 16px 20px; display: grid; gap: 2px; color: var(--ink); font: inherit; }
+.pov2 button b { font-size: .82rem; color: var(--blue); }
+.pov2 button span { font-weight: 700; font-size: 1.05rem; }
+.pov2 button small { color: var(--muted); font-size: .84rem; }
+.pov2 button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.pov2 button[aria-pressed="true"] b, .pov2 button[aria-pressed="true"] small { color: #fff; opacity: .85; }
+.fb { border-radius: 18px; padding: 14px 18px; display: grid; gap: 6px; font-size: .94rem; }
+.fb > b { display: flex; align-items: center; gap: 8px; font-size: .92rem; }
+.fb > b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fb ul { display: grid; gap: 6px; padding-left: 0; }
+.fb li { list-style: none; }
+.fb.good { background: #DCE6FF; } .fb.good > b { color: var(--blue); }
+.fb.bad { background: var(--pink); }
+.okline { display: flex; align-items: center; gap: 8px; color: var(--blue); font-weight: 600; }
+.okline svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tag.nr { background: var(--ice); margin-bottom: 4px; }
+.prog.one { grid-template-columns: minmax(0, 1fr); }
+.qz .qq { background: var(--ice); border-radius: 14px; }
+@media (max-width: 900px) { .prog { grid-template-columns: minmax(0, 1fr); } .app { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .pov2 { grid-template-columns: minmax(0, 1fr); } .hrow .row { width: 100%; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="14" width="18" height="16" rx="6" fill="#DCE6FF"/><rect x="6" y="8" width="18" height="16" rx="6" fill="#F8D3F8"/><rect x="12" y="2" width="18" height="16" rx="6" fill="#1A3BC4"/></svg>JunifAI</div>
+  <div class="switch" role="group" aria-label="Кабинет"><button type="button" data-role="mgr" aria-pressed="true">Руководитель</button><button type="button" data-role="sp" aria-pressed="false">Специалист</button></div>
+</div></header>
+<div id="root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><div class="av">J</div><div><b>ИИ-наставник</b><p id="tt"></p><a id="tl" role="button" tabindex="0">Открыть</a></div><button class="x" type="button" id="tx" aria-label="Закрыть">×</button></div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SEC = ['Вакансия', 'Материалы компании', 'Программа', 'Спорные вопросы', 'Кандидаты'];
+  var ICON = {
+    file: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+    text: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+    mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
+  };
+
+  /* ---- данные для примера: магазин одежды на маркетплейсах ---- */
+  var SCRIPT = [
+    ['Анна', 'Мы продаём одежду на Wildberries и Ozon. Новичок отвечает за карточки товара и за ответы покупателям.'],
+    ['Анна', 'Название карточки пишем по схеме: тип вещи, бренд, главное свойство, цвет. Длиннее 60 знаков не делаем, иначе маркетплейс обрежет.'],
+    ['Анна', 'Размеры берём только из таблицы поставщика. На глаз не округляем и свои не придумываем.'],
+    ['Анна', 'Если сетка поставщика не совпадает с нашей, ставим сетку поставщика и пишем в карточке примечание.'],
+    ['Анна', 'Фото берём только из папки «Готовые». Чужие снимки и скриншоты не используем.'],
+    ['Анна', 'Цену специалист не меняет. Любое изменение только через меня. Скидку больше 15 процентов без моего согласия не ставим.'],
+    ['Анна', 'Если покупатель пишет, что размер не подошёл, отвечаем в течение трёх часов и сначала предлагаем обмен, а не возврат денег.']
+  ];
+  var RULES = [
+    'Название карточки: тип вещи, бренд, главное свойство, цвет. Не длиннее 60 знаков.',
+    'Размеры берём только из таблицы поставщика, на глаз не округляем.',
+    'Если сетка поставщика отличается от нашей, ставим сетку поставщика и пишем примечание.',
+    'Фото берём только из папки «Готовые».',
+    'Цену специалист не меняет. Скидка больше 15 процентов только с согласия руководителя.',
+    'Если размер не подошёл, отвечаем за 3 часа и сначала предлагаем обмен.'
+  ];
+  var BASE = [
+    ['Как устроена карточка товара', 4, '25 мин'],
+    ['Ключевые слова и поиск на маркетплейсах', 5, '35 мин'],
+    ['Фото и инфографика', 3, '20 мин'],
+    ['Отзывы и вопросы покупателей', 4, '30 мин'],
+    ['Цены, акции и остатки', 3, '25 мин']
+  ];
+  var TASKS = [
+    ['Назвать карточку по схеме магазина', 'Правило 1', ['Вам дают кофту на молнии, бренд «Лето», хлопок, цвет бежевый. Составьте название для Wildberries.', 'Проверка: порядок слов и длина не больше 60 знаков.']],
+    ['Заполнить размеры из таблицы поставщика', 'Правила 2 и 3', ['У поставщика рост 170, у вас в сетке 168–172. Выберите, что писать в карточке.', 'Проверка: размеры только из таблицы и примечание о разнице сеток.']],
+    ['Ответить покупателю, которому не подошёл размер', 'Правило 6', ['Покупатель пишет: «Платье село, размер M маловат». Напишите ответ от имени магазина.', 'Проверка: срок ответа и предложение обмена раньше возврата.']],
+    ['Что делать с акцией и ценой', 'Правило 5', ['Маркетплейс предлагает скидку 20 процентов на новую коллекцию. Опишите, что вы сделаете.', 'Проверка: цену не меняете сами и обращаетесь к руководителю.']]
+  ];
+  var CHECK = [
+    'Название по схеме и не длиннее 60 знаков',
+    'Размеры взяты из таблицы поставщика',
+    'Фото только из папки «Готовые»',
+    'Цену я не менял',
+    'Покупателю ответил в срок и предложил обмен'
+  ];
+  var DISP = [
+    { q: 'Покупатель просит обменять платье на другой размер, но с покупки прошло 20 дней. Обмен бесплатный?', why: 'В правилах обмен возможен в течение 14 дней. Про исключения ничего нет, поэтому ИИ-наставник не может ответить уверенно.', yes: 'Обмен после 14 дней возможен, если вещь не носили', no: 'Обмен только в течение 14 дней, без исключений' },
+    { q: 'У поставщика на куртке рост 170, а у нас сетка 168–172. Можно писать в карточке оба значения?', why: 'Правило велит ставить сетку поставщика, но не сказано, можно ли добавить нашу в скобках.', yes: 'Можно добавить нашу сетку в скобках', no: 'Пишем только сетку поставщика' },
+    { q: 'Покупатель просит скидку 20 процентов, если купит три вещи сразу. Предложить?', why: 'Скидку больше 15 процентов без согласия не ставим. Но про комплект из трёх вещей правила молчат.', yes: 'Для комплекта из трёх вещей скидка до 20 процентов допустима', no: 'Скидка не больше 15 процентов, даже для комплекта' }
+  ];
+  var CAND = [
+    ['Мария Левина', 100, 1, 'ready'], ['Игорь Соколов', 100, 3, 'ready'], ['Дарья Петрова', 100, 0, 'ready'],
+    ['Антон Белов', 82, 4, 'learn'], ['Полина Громова', 74, 2, 'learn'], ['Кирилл Фёдоров', 61, 6, 'learn'],
+    ['Елена Миронова', 55, 3, 'learn'], ['Павел Жуков', 38, 5, 'learn'], ['Ольга Назарова', 22, 7, 'learn'], ['Сергей Крылов', 15, 9, 'quit']
+  ];
+  var SPT = [
+    { t: 'Ответьте покупателю', cond: 'Покупатель написал: «Платье село, размер M оказался мал. Верните деньги».', ph: 'Напишите ответ от имени магазина',
+      good: 'Вы ответили вежливо, по делу и быстро.', bad: 'В ответе нет предложения обмена на другой размер. В нашем магазине сначала предлагаем обмен и только потом возврат.', rule: 'Правило 6. Если размер не подошёл, отвечаем за 3 часа и сначала предлагаем обмен.' },
+    { t: 'Назовите карточку', cond: 'Товар: кофта на молнии, бренд «Лето», хлопок, цвет бежевый. Составьте название для Wildberries.', ph: 'Напишите название карточки',
+      good: 'Вы поставили тип вещи, бренд и цвет в нужном порядке.', bad: 'В названии больше 60 знаков. Маркетплейс его обрежет, поэтому лишнее слово лучше убрать.', rule: 'Правило 1. Название: тип вещи, бренд, главное свойство, цвет, не длиннее 60 знаков.' },
+    { t: 'Выберите размеры', cond: 'У поставщика рост 170, у нас в сетке 168–172. Что вы напишете в карточке?', ph: 'Опишите, что укажете',
+      good: 'Вы заметили, что сетки не совпадают.', bad: 'Вы не добавили примечание о разнице сеток. Покупатель может ошибиться с размером.', rule: 'Правило 3. Если сетка поставщика отличается, ставим сетку поставщика и пишем примечание.' }
+  ];
+  var TOPICS = ['Устройство карточки', 'Поиск и ключевые слова', 'Фото и инфографика', 'Правила магазина: названия и размеры', 'Отзывы и вопросы покупателей', 'Цены, акции и остатки'];
+
+  /* ---- состояние ---- */
+  var S = { role: 'mgr', sec: 1, vacDone: false, vac: { role: 'Контент-менеджер маркетплейсов', n: '2', date: '1 марта' },
+    mat: 'none', mode: '', text: '', busyMsg: '', note: '', rec: false, partial: '', rulesState: 'none', rules: [], shared: [], aiTasks: null, aiCheck: null, cap: {},
+    prog: 'idle', openT: -1, chk: {}, approved: false, disp: [null, null, null], inv: {},
+    sp: 0, spView: 'task', lec: 0, readLec: {}, spRes: null, spStage: 'ask', spAns: '', spDone: 3, menu: false, toastShown: { mgr: false, sp: false } };
+  var timers = [];
+  function later(fn, ms) { var id = setTimeout(fn, reduced ? Math.min(ms, 50) : ms); timers.push(id); return id; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+
+  /* ---- общие куски ---- */
+  var proto = '<p class="proto">Прототип. На пилоте программа собирается вручную</p>';
+  function loader(t) { return '<div class="load" role="status"><span class="dms"><i></i><i></i><i></i></span>' + t + '</div>'; }
+  function stepsHtml() {
+    var done = [S.vacDone, P.built, S.approved, S.disp.every(function (d) { return d !== null; }), false];
+    return '<nav class="steps" aria-label="Шаги">' + SEC.map(function (n, i) {
+      var c = (i + 1 === S.sec ? 'cur' : '') + (done[i] ? ' done' : '');
+      return '<button class="step ' + c + '" type="button" data-go="' + (i + 1) + '"><i></i><span>' + n + '</span></button>';
+    }).join('') + '</nav>';
+  }
+  function pending() { return S.disp.filter(function (d) { return d === null; }).length + (P.asks || []).filter(function (x) { return !x.ans; }).length; }
+  function sideHtml() {
+    var p = pending();
+    return '<aside class="side"><button class="mnav-btn" type="button" id="mbtn" aria-expanded="' + S.menu + '">' + S.sec + '. ' + SEC[S.sec - 1] + '</button><h3>Руководитель</h3><div class="nav' + (S.menu ? ' open' : '') + '">' +
+      SEC.map(function (n, i) { var dn = [S.vacDone, P.built, S.approved, S.disp.every(function (d) { return d !== null; }), false][i]; return '<button type="button" data-go="' + (i + 1) + '"' + (i + 1 === S.sec ? ' aria-current="true"' : '') + '><span class="n' + (dn ? ' dn' : '') + '">' + (dn ? '✓' : (i + 1)) + '</span>' + n + (i === 3 && p ? '<span class="bd">' + p + '</span>' : '') + '</button>'; }).join('') + '</div></aside>';
+  }
+
+  /* ---- разделы руководителя ---- */
+  function secVacancy() {
+    var v = S.vac;
+    return '<div class="card"><h2>Вакансия</h2><p class="lead">Расскажите, кого вы ищете. Остальное мы возьмём из материалов вашей компании.</p>' +
+      '<div class="fields"><label class="f wide">Роль<select data-v="role"><option' + (v.role === 'Контент-менеджер маркетплейсов' ? ' selected' : '') + '>Контент-менеджер маркетплейсов</option></select></label>' +
+      '<label class="f">Сколько человек нужно<input data-v="n" type="number" min="1" max="20" value="' + esc(v.n) + '"></label>' +
+      '<label class="f">К какой дате<input data-v="date" type="text" value="' + esc(v.date) + '"></label></div>' +
+      '<div class="row"><button class="btn" type="button" data-act="vac-next">Дальше</button></div></div>';
+  }
+  /* ===== движок правил: всё считается в браузере, без ИИ ===== */
+  var Eng = (function () {
+    var CY = 'а-яё';
+    function fixCaps(t) { return String(t).split('\n').map(function (l) { var up = l.match(/[А-ЯЁA-Z]/g), al = l.match(/[А-ЯЁа-яёA-Za-z]/g); if (al && al.length >= 4 && up && up.length / al.length > 0.7) { var x = l.toLowerCase(); return x.replace(/[а-яёa-z]/, function (c) { return c.toUpperCase(); }); } return l; }).join('\n'); }
+    function norm(s) { return String(s).replace(/ё/g, 'е').replace(/Ё/g, 'Е').replace(/[ \t\u00a0]+/g, ' ').trim(); }
+    function low(s) { return norm(s).toLowerCase(); }
+    function B(src) { return '(?<![' + CY + '0-9])' + src; }
+    var RX = {
+      noise: /мы рады|добро пожаловать|привет|здравствуйте|основан[аы]?\b|с \d{4} года/,
+      def: /\s[—–-]\s+это\s|\sэто когда\s|называется|означает|понимается/,
+      proh: new RegExp('нельзя|запрещ|не допуска|недопустим|не разреша|не долж|никогда|ни в коем случае|' + B('(?<!(?:^|\\s)(?:а|но)\\s)не\\s+[а-яё]{3,}(?:ет|ит|ут|ют|ат|ят|ем|им)(?![а-яё])') + '|' + B('не\\s+(?:нужно|надо|можно|может|могут|вправе|следует|стоит)(?![а-я])') + '|' + B('не\\s+(?:[а-я]*(?:ите|йте|ьте)|используй|ставь|загружай|пиши|указывай|добавляй|отправляй|меняй|копируй|делай|размещай|исправляй|удаляй|отвечай|оставляй|трогай)(?![а-я])')),
+      rec: new RegExp('желательно|рекоменду|' + B('лучше(?![а-я])') + '|' + B('стоит(?![а-я])') + '|по возможности|советуем'),
+      allow: new RegExp(B('можно(?![а-я])') + '|допуска(?:ется|ются)|разреша(?:ется|ются)|вправе|не\\s*обязательно'),
+      obl: new RegExp('долж(?:ен|на|ны|но)(?![а-я])|обязан|обязательно|необходимо|' + B('нужно(?![а-я])') + '|' + B('надо(?![а-я])') + '|требуется|следует|' + B('всегда(?![а-я])') + '|каждый раз|в обязательном порядке'),
+      imp: /^(?:проверь|укажи|добавь|загрузи|сверь|отправь|заполни|поставь|сообщи|запроси|обнови|напиши|выбери|сохрани|сделай|используй|приложи|прикрепи|назови|отметь|удали|измени|создай|открой|внеси|согласуй|уточни|ответь|подтверди|запиши|перепроверь)(?![а-я])|^[а-я]{4,}(?:ите|йте|ьте)(?![а-я])|^[а-я]{5,}(?:ай|яй|уй|юй)(?![а-я])|^(?:мы\s+)?(?:ставим|делаем|пишем|отправляем|загружаем|проверяем|указываем|заполняем|добавляем|отвечаем|сверяем|называем|обновляем|согласовываем|фиксируем|сообщаем|берем)(?![а-я])|^(?:мы\s+)?[а-я]{4,}(?:аем|яем|уем|юем)(?![а-я])/,
+      we: /(?<![а-яё])(?:[а-яё]{3,}(?:аем|яем|уем|юем)|ставим|пишем|берем|ведем|храним|кладем|шлем|просим|следим|согласуем)(?![а-яё])/,
+      vague: /аккуратн|красив|качествен|своевременн|быстр|грамотн|правильн|по возможности|при необходимости|как обычно/
+    };
+    var TYPES = { obl: 'Обязательно', proh: 'Нельзя', allow: 'Можно', rec: 'Желательно' };
+    var UNIT = '(?:шт|штук[а-яё]*|символ[а-яё]*|знак[а-яё]*|слов[а-яё]*|px|пикс[а-яё]*|%|процент[а-яё]*|₽|руб[а-яё]*|дн[а-яё]*|сут[а-яё]*|час[а-яё]*|мин[а-яё]*|мб|кб|mb|kb|фото|секунд[а-яё]*)';
+    var BOUND = '(?:не более|не менее|не больше|не меньше|не длиннее|не короче|не выше|не ниже|минимум|максимум|до|от)';
+
+    function detect(l) {
+      if (RX.noise.test(l)) return { type: 'noise' };
+      var t = null, marker = false;
+      if (RX.proh.test(l) && !/не\s*обязательно/.test(l)) { t = 'proh'; marker = true; }
+      else if (RX.rec.test(l)) { t = 'rec'; marker = true; }
+      else if (RX.allow.test(l)) { t = 'allow'; marker = true; }
+      else if (RX.obl.test(l)) { t = 'obl'; marker = true; }
+      var we = RX.we.test(l) && !/(?:как|что|где|когда|чем)\s+мы\s/.test(l), imp = RX.imp.test(l) || we;
+      if (!t && imp) t = 'obl';
+      if (!t && RX.def.test(l)) return { type: 'def' };
+      if (!t && l.indexOf('?') >= 0) return { type: 'noise' };
+      return { type: t, marker: marker, imp: imp, we: we && !marker };
+    }
+    function spans(orig) {
+      var low0 = low(orig), res = [], used = [], m, rx;
+      function free(i, e) { return !used.some(function (u) { return i < u[1] && e > u[0]; }); }
+      function add(i, e) { if (!free(i, e)) return; used.push([i, e]); var s = orig.slice(i, e).replace(/[\s,.;:]+$/, '').trim(); if (s && res.indexOf(s) < 0) res.push(s); }
+      rx = /(?<![0-9:])\d{1,2}:\d{2}(?![0-9])/g; while ((m = rx.exec(low0))) add(m.index, m.index + m[0].length);
+      rx = /\d{2,5}\s*[×x]\s*\d{2,5}(?:\s*px|\s*пикс[а-я]*)?/g; while ((m = rx.exec(low0))) add(m.index, m.index + m[0].length);
+      rx = new RegExp(B(BOUND + '\\s+\\d+(?:[.,]\\d+)?(?:\\s*[×x]\\s*\\d+)?\\s*' + UNIT + '?(?![а-я])'), 'g'); while ((m = rx.exec(low0))) add(m.index, m.index + m[0].length);
+      rx = new RegExp(B('\\d+(?:[.,]\\d+)?\\s*' + UNIT + '(?![а-я])'), 'g'); while ((m = rx.exec(low0))) add(m.index, m.index + m[0].length);
+      rx = /(?<![a-z])(?:jpe?g|png|pdf|xlsx|webp)(?![a-z])/g; while ((m = rx.exec(low0))) add(m.index, m.index + m[0].length);
+      return res;
+    }
+    function numParam(p) {
+      var l = low(p || ''); if (!l || /[×x]\s*\d/.test(l) || /\d:\d/.test(l)) return null;
+      var m = new RegExp('(' + BOUND + ')\\s+(\\d+(?:[.,]\\d+)?)\\s*(' + UNIT + ')?').exec(l);
+      if (m) { var w = m[1]; var kind = /менее|меньше|короче|ниже|минимум|^от$/.test(w) ? 'min' : 'max'; return { kind: kind, n: parseFloat(m[2].replace(',', '.')), unit: m[3] || '' }; }
+      m = new RegExp('(\\d+(?:[.,]\\d+)?)\\s*(' + UNIT + ')').exec(l);
+      if (m) return { kind: 'exact', n: parseFloat(m[1].replace(',', '.')), unit: m[2] };
+      return null;
+    }
+    function splitCond(s) {
+      var l = low(s), m = /^(если|когда|в случае|пока|до того как|после того как|перед тем как|при|перед|после)(?![а-я])/.exec(l), idx;
+      if (m) {
+        idx = s.indexOf(',');
+        while (idx > 0 && /^,\s*(?:что|чтобы|котор|где|как|когда)(?![а-яё])/i.test(s.slice(idx)) && s.indexOf(',', idx + 1) > 0) idx = s.indexOf(',', idx + 1);
+        if (idx > 0) return { cond: s.slice(0, idx).trim(), body: s.slice(idx + 1).trim() };
+        var any = new RegExp(RX.proh.source + '|' + RX.rec.source + '|' + RX.allow.source + '|' + RX.obl.source).exec(l);
+        if (any && any.index > 3) return { cond: s.slice(0, any.index).trim(), body: s.slice(any.index).trim() };
+        return { cond: null, body: s };
+      }
+      m = /^(.{8,}?),?\s+((?:если|когда|в случае)\s+.+)$/i.exec(s);
+      if (m) return { cond: m[2].trim(), body: m[1].trim() };
+      return { cond: null, body: s };
+    }
+    function lowerFirst(s) { return /^[А-ЯЁ][а-яё]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+    function capFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+    function actionOf(body, type) {
+      var t = String(body).replace(/^\s*мы\s+/i, '');
+      t = t.replace(new RegExp(B('(?:должен|должна|должно|должны)\\s+быть(?![а-яё])'), 'gi'), ':');
+      t = t.replace(new RegExp(B('(?:не\\s+)?(?:должен|должна|должны|должно|обязан[а-яё]*|обязательно|необходимо|нужно|надо|следует|требуется|нельзя|запрещено|запрещается|недопустимо|можно|разрешается|допускается|желательно|лучше|стоит|рекомендуем|советуем|всегда|никогда|ни в коем случае|в обязательном порядке|каждый раз|пожалуйста|также|тогда|поэтому|итак|кроме того|вправе|может|могут)(?![а-яё])'), 'gi'), ' ');
+      t = t.replace(/\s+/g, ' ').replace(/\s+:/g, ':').replace(/^[\s,:;.\-–—]+|[\s,;.\-–—]+$/g, '');
+      if (type === 'proh') t = t.replace(new RegExp(B('^не\\s+(?=[а-яё])'), 'i'), '');
+      t = t.replace(/^(?:быть|что)\s+/i, '');
+      return lowerFirst(t.trim());
+    }
+    function trunc(s, n) { var w = s.split(' '); return w.length > n ? w.slice(0, n).join(' ') + '…' : s; }
+    function clean(s) { return String(s).replace(/\s+/g, ' ').replace(/^[\s«»"“”'\-–—•*]+(?=[А-ЯЁA-Za-zа-яё0-9])/, '').replace(/[\s.;,]+$/, '').trim(); }
+    var LISTRX = /^\s*(?:[-•*–—]|\d+[.)]|[a-zа-я][.)])\s+/i;
+    function isHeadingLine(raw, next) {
+      if (!next || raw.length >= 60 || /[.!?:;,]$/.test(raw) || raw.split(/\s+/).length > 8 || LISTRX.test(raw)) return false;
+      var d = detect(low(raw)); if (d.type) return false;
+      return !/^#/.test(next) || true;
+    }
+    function splitSentences(raw) { return raw.split(/(?<=[.!?…])\s+(?=[А-ЯЁA-Z«"“0-9])/).map(function (x) { return x.trim(); }).filter(Boolean); }
+
+    var uid = 0;
+    function parse(mats) {
+      var secs = [], cands = [];
+      function sec(name) { name = clean(name) || 'Общие правила'; var f = secs.filter(function (s) { return s.name === name; })[0]; if (!f) { f = { name: name, defs: [], expl: [] }; secs.push(f); } return f; }
+      mats.forEach(function (m) {
+        var lines = fixCaps(String(m.text || '').replace(/\r/g, '')).split('\n'), section = null, intro = null;
+        function ensure() { return section || (section = sec('Общие правила')); }
+        for (var k = 0; k < lines.length; k++) {
+          var raw = lines[k].trim(); if (!raw) continue;
+          var h = /^#{1,3}\s+(.*)$/.exec(raw);
+          if (h) { section = sec(h[1]); intro = null; continue; }
+          var lm = LISTRX.exec(raw);
+          if (lm) { item(raw.slice(lm[0].length), true); continue; }
+          var next = ''; for (var q = k + 1; q < lines.length; q++) { if (lines[q].trim()) { next = lines[q].trim(); break; } }
+          if (isHeadingLine(raw, next)) { section = sec(raw); intro = null; continue; }
+          if (/:$/.test(raw)) { intro = mkIntro(raw); continue; }
+          intro = null;
+          splitSentences(raw).forEach(function (s) { item(s, false); });
+        }
+        function mkIntro(raw) {
+          var t = clean(raw.replace(/:$/, '')), d = detect(low(t)), sc = splitCond(t);
+          return { type: (d.type && d.type !== 'noise' && d.type !== 'def') ? d.type : null, cond: sc.cond, action: sc.cond ? '' : actionOf(t, d.type) };
+        }
+        function item(text, isList) {
+          var s = clean(text); if (s.length < 4) return;
+          var l = low(s), d = detect(l), S = ensure(), inh = false;
+          if (d.type === 'noise') return;
+          if (d.type === 'def') { S.defs.push({ t: s, file: m.name }); return; }
+          if (isList && intro && intro.type && (!d.type || !d.marker)) { if (!d.type || d.type === 'obl' && !d.marker) { d.type = intro.type; inh = true; } }
+          var ps = spans(s), sc0 = splitCond(s);
+          if (!d.type && sc0.cond) { var d2 = detect(low(sc0.body)); if (d2.type && d2.type !== 'noise' && d2.type !== 'def') d = d2; }
+          if (!d.type) {
+            if (ps.length || /^(?:если|когда|в случае)/.test(l)) cands.push({ id: ++uid, section: S.name, type: null, when: '', action: trunc(lowerFirst(s), 12), full: lowerFirst(s), param: ps.join(', '), src: [{ file: m.name, text: s }], score: 1, notype: true });
+            else if (s.length >= 25 && S.expl.length < 8) S.expl.push({ t: s, file: m.name });
+            return;
+          }
+          var sc = splitCond(s), when = sc.cond || '', body = sc.body, full;
+          if (inh) { if (!when && intro.cond) when = intro.cond; full = (intro.action ? intro.action + ': ' : '') + s; }
+          else full = actionOf(body, d.type);
+          if (!full) full = lowerFirst(s);
+          var wc = s.split(/\s+/).length, fw = String(full).trim().split(/\s+/);
+          var cnt = function (rx) { return (s.match(rx) || []).length; };
+          var endP = /[.!?…;»"]\s*$/.test(String(text).trim());
+          var bad = (!isList && !endP && wc < 8) || /(?:во-первых|во-вторых|в-третьих|следующее|следующие|такие|так)$/i.test(String(full).trim()) || (wc < 3 && !inh && !ps.length) || cnt(/\(/g) !== cnt(/\)/g) || cnt(/«/g) !== cnt(/»/g) || fw.length < 2 ||
+            /^(?:и|или|а|на|в|с|к|по|для|что|как|это|от|до|за|о|об|из|у|не|но|же|ли)$/i.test(fw[fw.length - 1].replace(/[^а-яёa-z]/gi, '')) || /[,(:;]$/.test(String(full).trim());
+          if (bad) { cands.push({ id: ++uid, section: S.name, type: null, when: '', action: trunc(lowerFirst(s), 12), full: lowerFirst(s), param: ps.join(', '), src: [{ file: m.name, text: s }], score: 0, notype: true }); return; }
+          var score = 0;
+          if (d.marker || inh) score += 3;
+          if (ps.length) score += 2;
+          if (when) score += 1;
+          if (d.imp) score += d.we ? 2 : 1;
+          if (isList && intro && intro.type) score += 1;
+          if (s.split(/\s+/).length > 40) score -= 2;
+          if (s.indexOf('?') >= 0) score -= 2;
+          cands.push({ id: ++uid, section: S.name, type: d.type, when: when, action: trunc(full, 12), full: full, param: ps.join(', '), src: [{ file: m.name, text: s }], score: score });
+        }
+      });
+      return { secs: secs, cands: cands };
+    }
+
+    function stem(s) { var STOP = { 'для': 1, 'при': 1, 'или': 1, 'что': 1, 'как': 1, 'это': 1, 'его': 1, 'без': 1, 'если': 1 }; var out = {}; low(s).split(/[^а-яa-z0-9]+/).forEach(function (w) { if (w.length >= 3 && !STOP[w]) out[w.slice(0, 5)] = 1; }); return out; }
+    function jac(a, b) { var i = 0, u = 0, k; for (k in a) { u++; if (b[k]) i++; } for (k in b) if (!a[k]) u++; return u ? i / u : 0; }
+    var VERB = /^(?:[а-яё]{3,}(?:ть|ти|чь|ться|тись)|[а-яё]{4,}(?:ите|йте|ьте)|[а-яё]{5,}(?:ай|яй|уй|юй)|проверь|укажи|добавь|загрузи|сверь|отправь|заполни|поставь|сообщи|запроси|обнови|напиши|выбери|сохрани|сделай)$/i;
+    function twoActions(text) {
+      var parts = String(text).split(/\s+(?:и|а также|затем|потом|после чего)\s+/i);
+      if (parts.length < 2) return null;
+      for (var i = 0; i < parts.length - 1; i++) {
+        var a = parts[i].trim().split(/\s+/)[0].replace(/[^а-яё]/gi, ''), b = parts[i + 1].trim().split(/\s+/)[0].replace(/[^а-яё]/gi, '');
+        if (VERB.test(a) && VERB.test(b)) { var sep = String(text).match(/\s+(?:и|а также|затем|потом|после чего)\s+/gi)[i]; var idx = 0, pos = 0, j; for (j = 0; j <= i; j++) { pos += parts[j].length; if (j < i) pos += String(text).slice(pos).match(/^\s+(?:и|а также|затем|потом|после чего)\s+/i)[0].length; } return [String(text).slice(0, pos).trim(), String(text).slice(pos).replace(/^\s+(?:и|а также|затем|потом|после чего)\s+/i, '').trim()]; }
+      }
+      return null;
+    }
+    function flags(rules) {
+      var out = {};
+      rules.forEach(function (r) {
+        var txt = (r.edited ? r.action : r.full) + ' ' + r.when + ' ' + r.param;
+        var v = RX.vague.exec(low(txt));
+        out[r.id] = { vague: v ? v[0] : null, two: twoActions(r.edited ? r.action : r.full), dup: null, contra: null, st: stem(r.action + ' ' + r.param) };
+      });
+      for (var i = 0; i < rules.length; i++) for (var j = i + 1; j < rules.length; j++) {
+        var a = rules[i], b = rules[j], sim = jac(out[a.id].st, out[b.id].st);
+        if (a.type === b.type && sim > 0.7 && !out[b.id].dup) out[b.id].dup = a.id;
+        if (((a.type === 'obl' && b.type === 'proh') || (a.type === 'proh' && b.type === 'obl')) && sim > 0.5) { out[a.id].contra = out[a.id].contra || b.id; out[b.id].contra = out[b.id].contra || a.id; }
+      }
+      return out;
+    }
+    function tier(r) { return r.type && r.score >= 4 ? 'high' : (r.type && r.score >= 2 ? 'check' : 'hide'); }
+    function ruleLine(r) { return (r.when ? r.when + ' → ' : '') + (TYPES[r.type] || '').toLowerCase() + ' → ' + r.action + (r.param && r.action.toLowerCase().indexOf(r.param.toLowerCase()) < 0 ? ' (' + r.param + ')' : ''); }
+
+    /* ---- программа из подтверждённых правил ---- */
+    function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+    function stripParam(r) { var a = r.action; if (r.param) r.param.split(', ').forEach(function (p) { a = a.replace(p, ' '); }); return a.replace(/\s+/g, ' ').replace(/[:,\s]+$/, '').replace(/^[:,\s]+/, '').trim() || r.action; }
+    function src(r) { var s = r.src[0] || {}; return s.file ? 'Источник: ' + s.file + ', «' + s.text + '»' : ''; }
+    function pri(r) { return (r.often ? 4 : 0) + (numParam(r.param) ? 3 : 0) + (r.type === 'proh' ? 2 : 0) + (r.param ? 1 : 0); }
+    function mk(id, level, q, a, why, rule, opts) { return { id: id, level: level, q: q, opts: opts || ['Да', 'Нет'], a: a, why: why, src: src(rule) }; }
+    function disp(r) {
+      if (r.disp) return capFirst(r.disp);
+      var s = (r.src[0] || {}).text || r.action;
+      if (!r.edited && r.full && r.full.indexOf(': ') > 0 && r.full.length > s.length + 3) s = r.full;
+      if (r.edited) s = (r.when ? capFirst(r.when) + ', ' : '') + r.action;
+      return capFirst(String(s).replace(/[\s.;,]+$/, ''));
+    }
+    var NOTNEG = '(?!более|менее|больше|меньше|длиннее|короче|выше|ниже|позже|раньше|только|обязательно)';
+    function flip(s, r) {
+      var out = null, np = numParam(r.param);
+      if (np && np.kind !== 'exact') {
+        var v = np.kind === 'max' ? np.n + (np.n >= 10 ? Math.ceil(np.n * 0.3) : 2) : (np.n >= 2 ? Math.max(1, Math.floor(np.n / 2)) : null);
+        if (v !== null) { var rx = new RegExp('(?<![0-9])' + String(np.n).replace('.', '[.,]') + '(?![0-9])'); if (rx.test(s)) return capFirst(s.replace(rx, String(v))); }
+      }
+      var P = {
+        proh: [[/ни в коем случае не\s+/i, ''], [/нельзя/i, 'можно'], [/запрещается/i, 'разрешается'], [/запрещено/i, 'разрешено'], [/запрещены/i, 'разрешены'], [/не допускается/i, 'допускается'], [/не допускаются/i, 'допускаются'], [/недопустимо/i, 'допустимо'], [/не разрешается/i, 'разрешается'], [/не должен/i, 'может'], [/не должна/i, 'может'], [/не должны/i, 'могут'], [/не должно/i, 'может'], [/никогда не\s+/i, 'иногда '], [new RegExp('(^|\\s)не\\s+' + NOTNEG + '(?=[а-яё])', 'i'), '$1']],
+        obl: [[/(^|\s)обязательно/i, '$1необязательно'], [/необходимо/i, 'не обязательно'], [/(^|\s)нужно/i, '$1не нужно'], [/(^|\s)надо/i, '$1не надо'], [/(^|\s)должн(ен|на|ны|но)/i, '$1не должн$2'], [/(^|\s)всегда/i, '$1иногда'], [/(^|\s)следует/i, '$1не обязательно'], [/требуется/i, 'не требуется'], [/(^|\s)обязан/i, '$1не обязан'], [/каждый раз/i, 'иногда']],
+        allow: [[/(^|\s)можно/i, '$1нельзя'], [/допускается/i, 'не допускается'], [/допускаются/i, 'не допускаются'], [/разрешается/i, 'запрещается'], [/(^|\s)вправе/i, '$1не вправе'], [/(^|\s)может/i, '$1не может'], [/(^|\s)могут/i, '$1не могут']]
+      }[r.type];
+      if (!P) return null;
+      for (var i = 0; i < P.length; i++) if (P[i][0].test(s)) { out = s.replace(P[i][0], P[i][1]).replace(/\s+/g, ' ').trim(); break; }
+      if (!out && r.type === 'obl') out = 'По желанию: ' + lowerFirst(s);
+      return out && low(out) !== low(s) ? capFirst(out) : null;
+    }
+    function situ(w) { return capFirst(String(w).replace(/^(?:если|когда|в случае,?\s*если|в случае|при условии,?\s*что)\s+/i, '').replace(/[,\s]+$/, '')); }
+    function buildSection(name, rules) {
+      var tasks = [], sorted = rules.slice().sort(function (a, b) { return pri(b) - pri(a); });
+      sorted.forEach(function (r) {
+        if (!r.type || r.type === 'rec') return;
+        var st = disp(r), fl = flip(st, r), id = 'r' + r.id, sr = src(r), showFalse = fl && hash(st) % 2 === 0;
+        tasks.push({ id: id + 'a', level: 1, q: 'Так ли сказано в правилах компании?', quote: showFalse ? fl : st, opts: ['Да, так', 'Нет, по-другому'], a: showFalse ? 1 : 0, why: showFalse ? 'В правилах по-другому: «' + st + '»' : 'Да, это правило компании', src: sr });
+        if (fl) {
+          var opts = [st, fl, 'В правилах об этом ничего нет, спрошу наставника'], sh = hash(st + '#') % 3, rot = opts.slice(sh).concat(opts.slice(0, sh));
+          tasks.push({ id: id + 'b', level: 2, q: r.when ? 'Рабочая ситуация: ' + lowerFirst(situ(r.when)) + '. Как поступите?' : 'Рабочая ситуация по разделу «' + name + '». Коллега сомневается, как правильно. Что ему ответите?', opts: rot, a: rot.indexOf(st), why: 'Верно так: «' + st + '». Если сделать по-другому, карточку или ответ придётся переделывать, а руководитель получит ошибку на проверке', src: sr });
+        }
+      });
+      tasks.sort(function (a, b) { return a.level - b.level; }); tasks = tasks.slice(0, 12);
+      var cl = rules.filter(function (r) { return r.type && r.type !== 'allow'; }).sort(function (a, b) { var k = function (r) { return r.often ? 0 : (r.type === 'proh' ? 1 : (r.param ? 2 : (r.type === 'obl' ? 3 : 4))); }; return k(a) - k(b); }).slice(0, 9).map(function (r) {
+        var t = disp(r); return t.length > 110 ? t.slice(0, 107) + '…' : t;
+      });
+      return { name: name, tasks: tasks, check: cl, when: 'Перед отправкой результата', l3: 'Выполни задачу раздела «' + name + '» на реальном примере компании' };
+    }
+    return { bump: function (n) { if (n > uid) uid = n; }, nextId: function () { return ++uid; }, parse: parse, flags: flags, tier: tier, ruleLine: ruleLine, numParam: numParam, twoActions: twoActions, buildSection: buildSection, TYPES: TYPES, trunc: trunc, capFirst: capFirst, low: low, spans: spans, detect: detect, actionOf: actionOf, hash: hash, fixCaps: fixCaps, disp: disp, splitCond: splitCond, stem: stem, jac: jac };
+  })();
+
+  var SRC_BASE = 'Источник: справки Ozon и Wildberries для продавцов, программы курсов, вакансии hh.ru, профстандарт 06.043';
+  /* общая часть роли: факты только из согласованного списка; «|v» ставит пометку «Сверяй со справкой площадки» */
+  var ROLE_BASE = [
+    { id: 'b1', t: 'Как устроены маркетплейсы и где тут ты',
+      theory: ['Площадка даёт витрину, поиск и оплату.', 'Продавец продаёт на площадке свои товары.', 'Контент-менеджер делает карточки товаров: тексты, подбор фото и характеристик.', 'Дизайнер делает визуал, фотограф снимает товар.', 'Новичок начинает с карточек, ответов на отзывы и базовой аналитики.', 'К товару покупатель приходит тремя путями: поиск, рекомендации и подборки, реклама.'],
+      quiz: [['С чего обычно начинает новичок-контент-менеджер?', ['С карточек, ответов на отзывы и базовой аналитики', 'С запуска рекламы для всей компании', 'Со съёмки фото вместо фотографа'], 0], ['Какие три пути приводят покупателя к товару?', ['Поиск, рекомендации и подборки, реклама', 'Только поиск', 'Рассылка, звонки, визитки'], 0], ['Кто на площадке снимает товар?', ['Фотограф', 'Площадка', 'Покупатель'], 0]],
+      err: ['Коллега говорит: «Покупатели находят товар только через поиск». Что он упустил?', ['Рекомендации и подборки, а также рекламу', 'Ничего, всё верно', 'Покупатели вообще не ищут'], 0, 'Путей три: поиск, рекомендации и подборки, реклама.'],
+      task: ['Найди товар тремя способами', ['Нашёл товар через поиск', 'Нашёл через рекомендации или подборки', 'Нашёл через рекламу', 'Записал, какой путь привёл к товару']],
+      check: ['Могу назвать роли на площадке', 'Знаю, с чего начинает новичок', 'Знаю три пути покупателя к товару', 'Нашёл один товар тремя способами', 'Записал результат'] },
+    { id: 'b2', t: 'Из чего состоит карточка',
+      theory: ['Название.', 'Фото и видео.', 'Описание.', 'Характеристики.', 'Rich-контент.', 'Модерация проверяет карточку перед публикацией, правила площадка меняет|v'],
+      quiz: [['Что входит в состав карточки?', ['Название, фото, видео, описание, характеристики, rich-контент', 'Только название и цена', 'Только фото'], 0], ['Видео в карточке это отдельная часть?', ['Да', 'Нет'], 0], ['Что из списка является частью карточки?', ['Rich-контент', 'Печать компании', 'Логотип банка'], 0]],
+      err: ['Смотрим карточку «Худи оверсайз». Чего в ней не хватает?', ['Видео, описания и rich-контента', 'Названия', 'Фото'], 0, 'В карточке есть название, одно фото и характеристики. Видео, описания и rich-контента нет.'], vis: 'card',
+      task: ['Разбери чужую карточку и отметь, чего не хватает', ['Нашёл название', 'Проверил фото и видео', 'Прочитал описание', 'Проверил характеристики', 'Проверил rich-контент', 'Записал, чего не хватает']],
+      check: ['Нашёл название', 'Проверил фото и видео', 'Прочитал описание', 'Проверил характеристики и rich-контент', 'Записал, чего не хватает'] },
+    { id: 'b3', t: 'Поиск и ключевые слова',
+      theory: ['Алгоритм учитывает все поля: название, характеристики, бренд, описание, rich-контент.', 'Запросы бывают высокочастотные, среднечастотные и низкочастотные.', 'Ключи раскладывают по полям карточки, а не только в название.'],
+      quiz: [['Какие поля учитывает поиск?', ['Название, характеристики, бренд, описание и rich-контент', 'Только название', 'Только фото'], 0], ['Какие бывают запросы по частоте?', ['Высоко-, средне- и низкочастотные', 'Только высокочастотные', 'Только редкие'], 0], ['Достаточно ли ключей только в названии?', ['Нет, алгоритм учитывает все поля', 'Да, остальное не читается'], 0]],
+      err: ['Коллега вписал все ключи только в название. Что исправить?', ['Разложить ключи по полям: характеристики, бренд, описание, rich', 'Убрать все ключи', 'Удалить название'], 0, 'Алгоритм учитывает все поля, значит ключи нужно распределить.'],
+      task: ['Подбери 15 ключей и разложи по полям', ['Подобрал 15 ключей', 'Отметил высоко-, средне- и низкочастотные', 'Разложил ключи по полям карточки', 'Проверил, что ключи не только в названии']],
+      check: ['Есть 15 ключей', 'Ключи разделены по частотности', 'Ключи разложены по полям', 'Не всё в названии', 'Записал результат'] },
+    { id: 'b4', t: 'Тексты',
+      theory: ['Wildberries: название до 60 символов, иначе обрежется|v', 'Ozon: название до 200 символов, без ошибок|v', 'На Ozon в названии нельзя слова «лучший», «акция», «только сегодня»|v'],
+      quiz: [['Какая длина названия на Wildberries?', ['До 60 символов', 'До 200 символов', 'Без ограничений'], 0], ['Какая длина названия на Ozon?', ['До 200 символов', 'До 60 символов', 'До 20 символов'], 0], ['Какое слово нельзя в названии на Ozon?', ['лучший', 'худи', 'чёрный'], 0]],
+      err: ['Название на Ozon: «Худи оверсайз лучший, акция только сегодня». Что не так?', ['Запрещённые слова «лучший», «акция», «только сегодня»', 'Слишком короткое', 'Нет цены'], 0, 'Такие слова в названии на Ozon использовать нельзя.'],
+      task: ['Напиши название для двух площадок и описание', ['Название для Wildberries не длиннее 60 символов', 'Название для Ozon не длиннее 200 символов', 'Нет слов «лучший», «акция», «только сегодня»', 'Нет ошибок', 'Описание написано']],
+      check: ['Название для Wildberries до 60 символов', 'Название для Ozon до 200 символов', 'Нет слов «лучший», «акция», «только сегодня»', 'Нет ошибок', 'Описание написано'] },
+    { id: 'b5', t: 'Фото и ТЗ',
+      theory: ['Wildberries: фото вертикально 3:4, размер 900×1200 или 1200×1600|v', 'На фото запрещены цены и скидки, QR-коды, контакты и ссылки|v', 'Больше 80% покупателей Wildberries заходят с телефона, поэтому фото проверяют на мобильном|v', 'ТЗ дизайнеру: что убрать, какой формат нужен и что показать.'],
+      quiz: [['Какой формат фото нужен на Wildberries?', ['Вертикально 3:4', 'Горизонтально 16:9', 'Квадрат'], 0], ['Что запрещено на фото?', ['Цены и скидки, QR-коды, контакты и ссылки', 'Белый фон', 'Вещь на модели'], 0], ['Где проверять фото?', ['На мобильном, ведь с телефона заходит больше 80% покупателей', 'Только на большом мониторе'], 0]],
+      err: ['Перед вами три фото «Худи оверсайз». На каких есть нарушения?', ['Только на фото 1', 'На всех трёх', 'Нарушений нет'], 1, 'На фото 1 цена, на фото 2 QR-код, фото 3 горизонтальное.'], vis: 'photos',
+      task: ['Найди 3 нарушения и составь ТЗ дизайнеру', ['Нашёл цену на фото', 'Нашёл QR-код', 'Нашёл горизонтальный кадр', 'Составил ТЗ: что убрать и какой формат нужен', 'Проверил результат на телефоне']],
+      check: ['Фото вертикально 3:4', 'Нет цен и скидок', 'Нет QR-кодов, контактов и ссылок', 'Проверил на телефоне', 'ТЗ дизайнеру составлено'] },
+    { id: 'b6', t: 'Rich-контент и контент-рейтинг Ozon',
+      theory: ['Контент-рейтинг считается по баллам.', 'Характеристики дают 30 баллов, медиа 25, описание и rich 20|v', 'Веса площадка меняет|v', 'В кабинете есть подсказки «что улучшить».'],
+      quiz: [['Сколько баллов дают характеристики?', ['30', '25', '20'], 0], ['Сколько баллов дают медиа?', ['25', '30', '20'], 0], ['Где смотреть, что улучшить?', ['В кабинете, в подсказках «что улучшить»', 'В переписке с покупателем'], 0]],
+      err: ['Рейтинг тестовой карточки низкий. С чего начать?', ['С подсказок «что улучшить» и с характеристик, у них больше всего баллов', 'С удаления фото', 'С повышения цены'], 0, 'Характеристики дают 30 баллов, это самая весомая часть, а подсказки показывают, что поправить.'],
+      task: ['Подними рейтинг тестовой карточки', ['Открыл подсказки «что улучшить»', 'Заполнил характеристики', 'Добавил медиа', 'Дополнил описание и rich-контент', 'Проверил, что рейтинг вырос']],
+      check: ['Открыл подсказки «что улучшить»', 'Характеристики заполнены', 'Медиа добавлены', 'Описание и rich дополнены', 'Рейтинг проверен'] },
+    { id: 'b7', t: 'Отзывы и вопросы',
+      theory: ['Отвечать нужно за 24–48 часов|v', 'Тон спокойный.', 'За ошибку нужно извиниться.', 'Нужно предложить конкретное решение.', 'Без шаблонов и общих фраз.', 'Скидки и подарки за отзывы предлагать нельзя.'],
+      quiz: [['За какое время отвечать на отзыв?', ['За 24–48 часов', 'Через месяц', 'Не отвечать'], 0], ['Что нельзя предлагать за отзыв?', ['Скидки и подарки', 'Извинение', 'Решение проблемы'], 0], ['Как отвечать на злой отзыв?', ['Спокойно, извиниться за ошибку и предложить решение', 'Резко', 'Игнорировать'], 0]],
+      err: ['Ответ на отзыв: «Спасибо! Дарим скидку 10% за новый отзыв». Что не так?', ['Скидки за отзывы предлагать нельзя', 'Слишком вежливо', 'Нет смайлика'], 0, 'Скидки и подарки за отзывы предлагать нельзя.'],
+      task: ['Ответь на хвалебный, нейтральный и злой отзыв', ['Ответил на хвалебный отзыв', 'Ответил на нейтральный отзыв', 'Ответил на злой отзыв спокойно и извинился', 'Предложил конкретное решение', 'Нет шаблонных фраз', 'Нет скидок и подарков за отзыв']],
+      check: ['Ответил за 24–48 часов', 'Тон спокойный', 'Извинился за ошибку', 'Предложил конкретное решение', 'Нет скидок и подарков за отзыв', 'Нет шаблонных фраз'] },
+    { id: 'b8', t: 'Цифры карточки',
+      theory: ['CTR равен кликам, делённым на показы, и умноженным на 100%.', 'Дальше воронка: корзина, заказ (CR), выкуп.', 'На CTR влияют главное фото, цена, рейтинг и число отзывов.'],
+      quiz: [['Как считается CTR?', ['Клики / показы × 100%', 'Показы / клики', 'Заказы / корзина'], 0], ['Что влияет на CTR?', ['Главное фото, цена, рейтинг, число отзывов', 'Цвет логотипа'], 0], ['Что идёт в воронке после кликов?', ['Корзина, заказ, выкуп', 'Возврат и скидка'], 0]],
+      err: ['Смотрим таблицу воронки по пяти карточкам. В какой карточке проблема?', ['Худи оверсайз', 'Джинсы широкие', 'Свитшот базовый'], 1, 'У джинсов CTR 1,2%, у остальных около 4–5%.'], vis: 'funnel',
+      task: ['По таблице найди проблемную карточку и предложи, что исправить', ['Посчитал CTR по формуле', 'Нашёл карточку с низким CTR', 'Проверил главное фото, цену, рейтинг и отзывы', 'Предложил, что исправить']],
+      check: ['CTR посчитан по формуле', 'Найдена карточка с низким CTR', 'Проверены фото, цена, рейтинг, отзывы', 'Есть предложение, что исправить', 'Записал результат'] },
+    { id: 'b9', t: 'Рабочие инструменты',
+      theory: ['Личный кабинет площадки.', 'Массовая загрузка через Excel-шаблон.', 'ВПР и сводные таблицы в Excel.', 'Обращения в поддержку площадки.'],
+      quiz: [['Как загрузить много товаров сразу?', ['Через Excel-шаблон', 'Только по одному'], 0], ['Что помогает сверять и считать данные в Excel?', ['ВПР и сводные таблицы', 'Цвет ячеек'], 0], ['Куда писать, если вопрос не решается в кабинете?', ['В поддержку площадки', 'В отзывы'], 0]],
+      err: ['Коллега заполняет 200 товаров по одному вручную. Что предложить?', ['Массовую загрузку через Excel-шаблон', 'Нанять фотографа', 'Удалить товары'], 0, 'Для большого числа товаров есть Excel-шаблон для массовой загрузки.'],
+      task: ['Заполни шаблон на 5 товаров', ['Скачал Excel-шаблон', 'Заполнил 5 товаров', 'Сверил данные через ВПР', 'Загрузил шаблон в кабинет', 'Проверил результат']],
+      check: ['Шаблон скачан', 'Заполнено 5 товаров', 'Данные сверены', 'Шаблон загружен', 'Результат проверен'] },
+    { id: 'b10', t: 'Итог недели', fin: true,
+      theory: ['Соберите одну карточку целиком: название, фото, описание, характеристики.', 'Сверьте её по общему чек-листу.', 'Отправьте наставнику.'],
+      quiz: [], err: null,
+      task: ['Собери одну карточку целиком, сверь по общему чек-листу и отправь наставнику', ['Название по правилам площадки', 'Фото без цен, QR-кодов, контактов и ссылок', 'Ключи разложены по полям', 'Характеристики и описание заполнены', 'Проверил по общему чек-листу']],
+      check: ['Название: Wildberries до 60, Ozon до 200 символов|v', 'Нет слов «лучший», «акция», «только сегодня»', 'Фото вертикально 3:4, без цен, QR-кодов, контактов, ссылок|v', 'Фото проверены на телефоне', 'Ключи разложены по полям', 'Характеристики и описание заполнены', 'Сверил со справкой площадки'] }
+  ];
+  var FUNNEL = [['Худи оверсайз', 10000, 520, '5,2%', 140, 52], ['Футболка базовая', 8000, 360, '4,5%', 98, 40], ['Джинсы широкие', 12000, 144, '1,2%', 31, 12], ['Свитшот базовый', 6000, 288, '4,8%', 84, 33], ['Брюки карго', 9000, 360, '4,0%', 90, 36]];
+  var DEMO_TEXT = "# Регламент контент-менеджера\nДобро пожаловать в команду, мы рады вас видеть.\nНаша компания продаёт одежду на маркетплейсах с 2019 года.\n\n# Фото\nГлавное фото должно быть на белом фоне.\nРазмер фото должен быть не менее 900×1200 px, формат jpg или png.\nНельзя ставить водяные знаки на фото.\nНельзя использовать чужой логотип на фото.\nМожно добавлять до 8 фото в одну карточку.\nЖелательно показывать вещь на модели.\nПеред загрузкой всегда проверяйте фото на телефоне.\nВсегда аккуратно обрезайте фото.\n\n# Название и описание\nНазвание — это строка, по которой покупатель находит товар.\nНазвание должно быть не длиннее 60 символов.\nЕсли у товара есть бренд, указывайте его в начале названия.\nНе используйте в названии слова «лучший» и «акция».\nОписание можно писать в свободной форме.\nРекомендуем добавлять в описание размерную сетку.\nОбязательно укажите в карточке:\n- состав ткани\n- страну производства\n- цвет товара\nВсегда проверяйте название и обновляйте описание перед отправкой.\n\n# Характеристики\nЗаполняем характеристики только по данным поставщика.\nМенеджер не должен придумывать состав ткани.\nЕсли данных нет, нужно запросить их у поставщика.\nРост модели указывать необязательно.\n\n# Цены и остатки\nМенять цену можно только после согласования.\nСкидка должна быть не более 15% без согласия руководителя.\nМы проверяем остаток каждый день до 10:00.\nЕсли остаток меньше 5 штук, нужно сообщить наставнику в течение часа.\nЗапрещено ставить цену ниже себестоимости.\nКаждый день в конце смены всегда отправляем отчёт наставнику.\nЧто делать, если сайт не открывается?\n";
+
+  /* ===== материалы, правила, программа ===== */
+  var LSKEY = 'junifai_pipe_v1';
+  var P = { stage: '', filter: 'all', paste: false, flash: '', fresh: '', mats: [], rules: [], skipped: [], secs: [], built: false, showSk: false, openSrc: {}, openText: {}, edit: null, part: 'base', chap: { base: 0, co: 0, ans: 0 }, tab: { base: 'theory', co: 'theory', ans: 'rules' }, prog: {}, rec: null, mnote: '', note: '', cnt: 0, chain: Promise.resolve(), over: false };
+  function persist() {
+    try { localStorage.setItem(LSKEY, JSON.stringify({ mats: P.mats.map(function (m) { return { id: m.id, name: m.name, type: m.type, status: m.status === 'work' ? 'err' : m.status, text: m.text, err: m.status === 'work' ? 'Обработка прервалась, добавьте файл ещё раз' : m.err }; }), rules: P.rules, skipped: P.skipped, secs: P.secs, built: P.built, prog: P.prog, sprog: P.sprog || {}, asks: P.asks || [], disp: S.disp, approved: S.approved, cnt: P.cnt })); } catch (e) {}
+  }
+  function restore() {
+    try { var d = JSON.parse(localStorage.getItem(LSKEY) || 'null'); if (!d) return; P.mats = d.mats || []; P.rules = d.rules || []; P.skipped = d.skipped || []; P.secs = d.secs || []; P.built = !!d.built; P.prog = d.prog || {}; P.sprog = d.sprog || {}; P.asks = d.asks || []; if (d.disp && d.disp.length === 3) S.disp = d.disp; P.cnt = d.cnt || 0; S.approved = !!d.approved; P.mats.forEach(function (m) { if (m.text) m.text = Eng.fixCaps(m.text); }); P.stage = P.built ? 'rules' : 'load'; var mx = 0; P.rules.concat(P.skipped).forEach(function (r) { if (r.id > mx) mx = r.id; }); Eng.bump(mx); } catch (e) {}
+  }
+  function wipe() { try { localStorage.removeItem(LSKEY); } catch (e) {} P.stage = 'load'; P.filter = 'all'; P.paste = false; P.flash = ''; P.mats = []; P.rules = []; P.skipped = []; P.secs = []; P.built = false; P.showSk = false; P.openSrc = {}; P.openText = {}; P.edit = null; P.prog = {}; P.sprog = {}; P.asks = []; S.disp = [null, null, null]; P.note = ''; S.approved = false; }
+  var TYPE_LBL = { pdf: 'PDF', docx: 'Word', xlsx: 'Excel', csv: 'CSV', txt: 'Текст', md: 'Текст', img: 'Изображение', audio: 'Аудио', unknown: 'Файл' };
+  function typeOf(n) {
+    var e = (n.split('.').pop() || '').toLowerCase();
+    if (e === 'pdf') return 'pdf'; if (e === 'docx') return 'docx'; if (e === 'xlsx' || e === 'xls') return 'xlsx'; if (e === 'csv') return 'csv'; if (e === 'txt') return 'txt'; if (e === 'md') return 'md';
+    if (/^(png|jpe?g|webp|bmp|gif)$/.test(e)) return 'img'; if (/^(mp3|m4a|wav|ogg|webm|aac|flac|opus)$/.test(e)) return 'audio'; return 'unknown';
+  }
+
+  /* --- загрузка библиотек по требованию --- */
+  var libs = {};
+  function tmo(p, ms) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej(new Error('timeout')); }, ms); p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); }); }); }
+  function loadScript(u) { return tmo(new Promise(function (res, rej) { var s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = function () { rej(new Error('load')); }; document.head.appendChild(s); }), 20000); }
+  function lib(name, urls, test) {
+    if (libs[name]) return libs[name];
+    function step(i) { if (test()) return Promise.resolve(); if (i >= urls.length) return Promise.reject(new Error('lib')); return loadScript(urls[i]).then(function () { if (!test()) throw new Error('x'); }).catch(function () { return step(i + 1); }); }
+    var p = libs[name] = step(0); p.catch(function () { delete libs[name]; }); return p;
+  }
+  var IN_ART = !!(window.claude && window.claude.use);
+  var BLOCKED = 'Внутри просмотрщика Claude распознавание сканов, фото и аудио не работает: ему запрещено скачивать модели и языковые данные. В обычном браузере, если открыть файл прототипа отдельно, это работает';
+  var LIBERR = 'Не получилось загрузить библиотеку для этого формата. Проверьте интернет и попробуйте ещё раз, либо вставьте текст вручную';
+
+  /* --- чтение форматов --- */
+  function setMsg(m, t) { m.msg = t; renderMats(); }
+  function readText(f) { return f.arrayBuffer().then(function (b) { try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1251').decode(b); } }); }
+  function reflow(t) { return t.split('\n').reduce(function (a, ln) { var p = a.length ? a[a.length - 1] : null; if (p !== null && p && ln && !/^#|^\s*[-•*]/.test(ln) && /[а-яёa-z,]$/i.test(p) && /^[а-яёa-z0-9(«]/.test(ln)) a[a.length - 1] = p + ' ' + ln; else a.push(ln); return a; }, []).join('\n'); }
+  function htmlToText(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html'), out = [];
+    (function walk(n) { [].forEach.call(n.children, function (c) {
+      var tg = c.tagName.toLowerCase(), t = c.textContent.trim();
+      if (/^h[1-3]$/.test(tg)) { if (t) out.push('# ' + t); }
+      else if (tg === 'ul' || tg === 'ol') [].forEach.call(c.children, function (li) { var x = li.textContent.trim(); if (x) out.push('- ' + x); });
+      else if (tg === 'table') [].forEach.call(c.querySelectorAll('tr'), function (tr) { var x = [].map.call(tr.children, function (td) { return td.textContent.trim(); }).filter(Boolean).join('; '); if (x) out.push(x); });
+      else if (c.children.length && tg !== 'p') walk(c); else if (t) out.push(t);
+    }); })(doc.body);
+    return out.join('\n');
+  }
+  async function readDocx(m, f) { await lib('mam', ['https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js', 'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js'], function () { return window.mammoth; }); var r = await window.mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }); return htmlToText(r.value); }
+  async function readSheet(m, f, csv) {
+    await lib('xlsx', ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'], function () { return window.XLSX; });
+    var wb = csv ? window.XLSX.read(await readText(f), { type: 'string' }) : window.XLSX.read(await f.arrayBuffer(), { type: 'array' }), out = [];
+    wb.SheetNames.forEach(function (n) {
+      var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' }); if (!rows.length) return;
+      var hd = rows[0].map(String);
+      rows.slice(1).forEach(function (r) { var parts = []; r.forEach(function (v, i) { var x = String(v).trim(); if (x) parts.push((hd[i] || 'Колонка ' + (i + 1)) + ': ' + x); }); if (parts.length) out.push(parts.join('; ')); });
+    });
+    return out.join('\n');
+  }
+  async function ocrWorker(m) {
+    await lib('tess', ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'], function () { return window.Tesseract; });
+    setMsg(m, 'Загружаю распознавание текста, это один раз');
+    return window.Tesseract.createWorker('rus+eng', 1, { logger: function (x) { if (x.status === 'recognizing text' && x.progress != null) setMsg(m, 'Распознаю текст ' + Math.round(x.progress * 100) + '%'); } });
+  }
+  async function readPdf(m, f) {
+    await lib('pdf', ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'], function () { return window.pdfjsLib; });
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    try { await lib('pdfw', ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'], function () { return window.pdfjsWorker; }); } catch (e) {}
+    var pdf = await tmo(window.pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, 40000), out = [], worker = null, skipped = 0;
+    try {
+      for (var i = 1; i <= pdf.numPages; i++) {
+        setMsg(m, 'Страница ' + i + ' из ' + pdf.numPages);
+        var page = await tmo(pdf.getPage(i), 30000), tc = await tmo(page.getTextContent(), 30000), t = tc.items.map(function (x) { return x.str + (x.hasEOL ? '\n' : ' '); }).join('').trim();
+        if (t.replace(/\s/g, '').length < 50) {
+          if (IN_ART) { skipped++; if (t) out.push(t); continue; }
+          var vp = page.getViewport({ scale: 2 }), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+          await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+          worker = worker || await ocrWorker(m);
+          setMsg(m, 'Страница ' + i + ' из ' + pdf.numPages + ' похожа на скан, распознаю текст');
+          t = (await worker.recognize(cv)).data.text.trim();
+        }
+        out.push(t);
+      }
+    } finally { if (worker) { try { await worker.terminate(); } catch (e) {} } }
+    if (skipped) m.warn = 'Страниц без текста пропущено: ' + skipped + ' из ' + pdf.numPages + '. Скорее всего, это слайды-картинки. Их текст можно прочитать только вне просмотрщика Claude';
+    if (!out.join('').trim() && skipped) throw new Error('scan');
+    return reflow(out.join('\n\n'));
+  }
+  async function readImage(m, f) { var w = await ocrWorker(m); try { return reflow((await w.recognize(f)).data.text.trim()); } finally { try { await w.terminate(); } catch (e) {} } }
+
+  /* --- речь в текст: Whisper в браузере, в отдельном потоке --- */
+  var WSRC = "import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';\nlet p=null;\nself.onmessage=async(e)=>{try{if(!p){p=await pipeline('automatic-speech-recognition','Xenova/whisper-base',{dtype:'q8',device:'wasm',progress_callback:(x)=>self.postMessage({t:'prog',x:x})});}self.postMessage({t:'run'});const o=await p(e.data.audio,{language:'russian',task:'transcribe',chunk_length_s:30,stride_length_s:5});self.postMessage({t:'done',text:o.text||''});}catch(err){self.postMessage({t:'err',msg:String(err&&err.message||err)});}};";
+  var asrW = null;
+  function toPcm(buf) {
+    var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+    return ac.decodeAudioData(buf.slice(0)).then(function (a) {
+      ac.close();
+      var off = new OfflineAudioContext(1, Math.max(1, Math.ceil(a.duration * 16000)), 16000), src = off.createBufferSource();
+      src.buffer = a; src.connect(off.destination); src.start();
+      return off.startRendering().then(function (r) { return r.getChannelData(0); });
+    });
+  }
+  function asrProg(m, x) { if (x && x.status === 'progress' && x.progress != null) setMsg(m, 'Загружаю модель распознавания, это один раз ' + Math.round(x.progress) + '%'); }
+  function asrMain(pcm, m) {
+    return import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then(function (tf) {
+      return tf.pipeline('automatic-speech-recognition', 'Xenova/whisper-base', { dtype: 'q8', device: 'wasm', progress_callback: function (x) { asrProg(m, x); } });
+    }).then(function (p) { setMsg(m, 'Распознаю речь, это может занять несколько минут'); return p(pcm, { language: 'russian', task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 }); }).then(function (o) { return o.text || ''; });
+  }
+  function asrRun(pcm, m) {
+    return new Promise(function (resolve, reject) {
+      var w, got = false, main = function () { asrMain(pcm, m).then(resolve, reject); };
+      setMsg(m, 'Загружаю модель распознавания, это один раз');
+      try { if (!asrW) asrW = new Worker(URL.createObjectURL(new Blob([WSRC], { type: 'text/javascript' })), { type: 'module' }); w = asrW; } catch (e) { return main(); }
+      w.onmessage = function (e) { var d = e.data; got = true;
+        if (d.t === 'prog') asrProg(m, d.x); else if (d.t === 'run') setMsg(m, 'Распознаю речь, это может занять несколько минут');
+        else if (d.t === 'done') resolve(d.text); else if (d.t === 'err') reject(new Error(d.msg)); };
+      w.onerror = function () { if (!got) { asrW = null; main(); } else reject(new Error('worker')); };
+      var copy = pcm.slice(); w.postMessage({ audio: copy }, [copy.buffer]);
+    });
+  }
+  async function readAudio(m, f) { setMsg(m, 'Готовлю запись'); var pcm = await toPcm(await f.arrayBuffer()); return (await asrRun(pcm, m)).trim(); }
+
+  /* --- очередь файлов --- */
+  var flashT = 0;
+  function flash(t, id) { P.flash = t; P.fresh = id || ''; renderMats(); clearTimeout(flashT); flashT = setTimeout(function () { P.flash = ''; P.fresh = ''; renderMats(); }, 4000); }
+  function addFile(f) {
+    if (P.mats.some(function (x) { return x.name === f.name && x.size === f.size; })) { flash('Файл «' + f.name + '» уже добавлен'); return; }
+    var m = { id: 'f' + (++P.cnt), name: f.name, size: f.size, type: typeOf(f.name), status: 'work', msg: 'В очереди', text: '', err: '' };
+    P.mats.push(m); flash('Добавлен файл «' + f.name + '». Читаем его', m.id);
+    P.chain = P.chain.then(function () { return proc(m, f); });
+  }
+  async function proc(m, f) {
+    try {
+      m.msg = 'Читаю файл'; renderMats();
+      if (IN_ART && (m.type === 'img' || m.type === 'audio')) throw new Error('blocked');
+      var t = '';
+      if (m.type === 'txt' || m.type === 'md') t = await readText(f);
+      else if (m.type === 'docx') t = await readDocx(m, f);
+      else if (m.type === 'xlsx') t = await readSheet(m, f, false);
+      else if (m.type === 'csv') t = await readSheet(m, f, true);
+      else if (m.type === 'pdf') t = await readPdf(m, f);
+      else if (m.type === 'img') t = await readImage(m, f);
+      else if (m.type === 'audio') t = await readAudio(m, f);
+      else throw new Error('fmt');
+      if (!String(t).trim()) throw new Error('empty');
+      m.text = Eng.fixCaps(String(t).trim()); m.status = 'ok'; m.err = ''; flash('Файл «' + m.name + '» прочитан', m.id);
+    } catch (e) {
+      m.status = 'err';
+      var k = e && e.message;
+      m.err = k === 'fmt' ? (/\.doc$/i.test(m.name) ? 'Старый формат .doc не читается, сохраните файл как .docx' : 'Такой формат не поддерживается') : k === 'empty' ? 'В файле не нашлось текста' : k === 'scan' ? 'В этом PDF нет текста, который можно прочитать: похоже, слайды сохранены картинками. Распознать их можно только вне просмотрщика Claude, откройте файл прототипа отдельно в браузере. Либо вставьте текст вручную' : k === 'timeout' ? 'Файл читался слишком долго или библиотека не отвечает. Попробуйте ещё раз или вставьте текст вручную' : k === 'blocked' ? BLOCKED : (k === 'lib' ? LIBERR : (m.type === 'audio' ? 'Не удалось распознать запись в этом браузере. Попробуйте Chrome или Edge, либо вставьте текст вручную' : 'Не удалось прочитать файл. Попробуйте другой формат или вставьте текст вручную'));
+    }
+    renderMats(); persist();
+  }
+  function addText(name, text) { var m = { id: 'f' + (++P.cnt), name: name, type: 'txt', status: 'ok', msg: '', text: Eng.fixCaps(text), err: '' }; P.mats.push(m); flash('Текст добавлен', m.id); persist(); return m; }
+
+  /* --- сборка правил --- */
+  function buildRules() {
+    var ready = P.mats.filter(function (m) { return m.status === 'ok' && m.text.trim(); });
+    if (!ready.length) { P.note = 'Сначала добавьте материалы и дождитесь, пока они будут готовы'; renderRules(); return; }
+    var r = Eng.parse(ready.map(function (m) { return { name: m.name, text: m.text }; }));
+    P.secs = r.secs; P.rules = []; P.skipped = [];
+    r.cands.forEach(function (c) { if (c.type && c.score >= 2) P.rules.push(c); else P.skipped.push(c); });
+    /* одинаковые правила склеиваем сразу, а не показываем подсказкой */
+    var keep = [];
+    P.rules.forEach(function (c) { var st = Eng.stem(c.action + ' ' + c.param), twin = keep.filter(function (k) { return k.type === c.type && Eng.jac(k._st, st) > 0.7; })[0]; if (twin) twin.src = twin.src.concat(c.src); else { c._st = st; keep.push(c); } });
+    keep.forEach(function (k) { delete k._st; }); P.rules = keep;
+    P.built = true; P.stage = 'rules'; P.filter = 'all'; P.showSk = false; P.edit = null; P.prog = {}; S.approved = false;
+    P.note = P.rules.length ? '' : 'В материалах не нашлось правил. Проверьте тексты и добавьте больше деталей';
+    if (S.sec === 2) render(); persist(); window.scrollTo(0, 0);
+  }
+
+  /* --- разметка раздела «Материалы» --- */
+  function plural(n, a, b, c) { var m10 = n % 10, m100 = n % 100; return n + ' ' + (m10 === 1 && m100 !== 11 ? a : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c)); }
+  function micHtml() { if (IN_ART) return ''; return P.rec ? '<button class="lnk rec" type="button" data-act="p-rec"><span class="rec-dot"></span>Остановить запись</button>' : '<button class="lnk" type="button" data-act="p-rec">' + ICON.mic + 'Записать голос</button>'; }
+  function matSum() {
+    var ok = P.mats.filter(function (m) { return m.status === 'ok'; }).length, w = P.mats.filter(function (m) { return m.status === 'work'; }).length;
+    if (!P.mats.length) return 'Добавьте хотя бы один файл или текст';
+    if (w) return 'Читаем файлы, осталось ' + w;
+    return ok ? 'Готово к поиску: ' + plural(ok, 'материал', 'материала', 'материалов') : 'Ни один файл не прочитался';
+  }
+  function matHtml() {
+    if (!P.mats.length) return '';
+    return '<div class="mlist">' + P.mats.map(function (m) {
+      var meta = m.status === 'work' ? '<span class="spin"></span>' + esc(m.msg || 'Читаю') : (m.status === 'ok' ? 'Прочитано, ' + fmt(m.text.length) + ' знаков' + (m.warn ? '. ' + esc(m.warn) : '') : esc(m.err));
+      return '<div class="mrow ' + m.status + (P.fresh === m.id ? ' fresh' : '') + '"><span class="mic">' + (m.status === 'ok' ? ICON.ok : (m.status === 'err' ? '!' : TYPE_LBL[m.type].slice(0, 3))) + '</span>' +
+        '<span class="mname"><b>' + esc(m.name) + '</b><small>' + meta + '</small></span><span class="mact">' +
+        (m.status === 'ok' ? '<button class="lnk" type="button" data-act="p-view" data-id="' + m.id + '">' + (P.openText[m.id] ? 'Скрыть' : 'Текст') + '</button>' : '') +
+        '<button class="xbtn" type="button" data-act="p-rm" data-id="' + m.id + '" aria-label="Убрать ' + esc(m.name) + '">×</button></span>' +
+        (P.openText[m.id] && m.status === 'ok' ? '<div class="mtext"><textarea class="ed" data-mt="' + m.id + '" aria-label="Текст файла">' + esc(m.text) + '</textarea><p class="hint">Текст можно поправить, правила найдутся уже в исправленной версии</p></div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function renderMats() {
+    var n = $('#matlist'); if (n) n.innerHTML = matHtml();
+    var s = $('#matsum'); if (s) s.textContent = matSum();
+    var b = $('#buildbtn'); if (b) b.disabled = !P.mats.some(function (m) { return m.status === 'ok'; }) || P.mats.some(function (m) { return m.status === 'work'; });
+    var f = $('#flash'); if (f) { f.textContent = P.flash || ''; f.hidden = !P.flash; }
+  }
+  var TY = { obl: 'obl', proh: 'proh', allow: 'allow', rec: 'rec' };
+  function ruleCard(r, fl) {
+    var f = fl[r.id] || {}, h;
+    if (P.edit === r.id) {
+      return '<div class="rc2 edit" data-rid="' + r.id + '"><label class="f">Правило<textarea class="ed sm" data-ef="text">' + esc(Eng.disp(r)) + '</textarea></label>' +
+        '<div class="fields"><label class="f">Тип<select data-ef="type">' + ['obl', 'proh', 'allow', 'rec'].map(function (k) { return '<option value="' + k + '"' + (r.type === k ? ' selected' : '') + '>' + Eng.TYPES[k] + '</option>'; }).join('') + '</select></label>' +
+        '<label class="f">Раздел<input data-ef="section" value="' + esc(r.section) + '"></label></div>' +
+        '<div class="row"><button class="btn sm" type="button" data-act="p-save" data-id="' + r.id + '">Сохранить</button><button class="btn sm sec" type="button" data-act="p-cancel">Отмена</button></div></div>';
+    }
+    var warn = '';
+    if (f.contra) warn += '<p class="rw bad">Противоречит другому правилу в этом разделе</p>';
+    if (f.vague) warn += '<p class="rw">Расплывчато: «' + esc(((Eng.disp(r).match(new RegExp('[а-яё]*' + f.vague + '[а-яё]*', 'i')) || [f.vague])[0]).toLowerCase()) + '». Уточните, сколько, когда или как именно <button class="lnk" type="button" data-act="p-edit" data-id="' + r.id + '">Уточнить</button></p>';
+    if (f.two) warn += '<p class="rw">Здесь два действия <button class="lnk" type="button" data-act="p-split" data-id="' + r.id + '">Разбить на два</button></p>';
+    var s0 = r.src[0] || {}, more = r.src.length > 1 ? ' и ещё ' + (r.src.length - 1) : '';
+    h = '<div class="rc2' + (r.ok ? ' ok' : '') + '"><div class="rmain"><p class="rtxt">' + esc(Eng.disp(r)) + '</p>' +
+      '<p class="rsrc">' + esc(s0.file || '') + more  + '</p>' + warn + '</div>' +
+      '<div class="ract"><button class="okbtn" type="button" data-act="p-ok" data-id="' + r.id + '" aria-pressed="' + !!r.ok + '">' + ICON.ok + (r.ok ? 'Верно' : 'Верно?') + '</button>' +
+      '<button class="lnk" type="button" data-act="p-edit" data-id="' + r.id + '">Изменить</button>' +
+      '<button class="xbtn" type="button" data-act="p-del" data-id="' + r.id + '" aria-label="Удалить правило">×</button></div></div>';
+    return h;
+  }
+  function stepper() {
+    var conf = P.rules.filter(function (r) { return r.ok; }).length, st = P.stage;
+    var it = [['load', '1', 'Загрузите материалы'], ['rules', '2', 'Проверьте правила'], ['prog', '3', 'Получите программу']];
+    return '<div class="sst">' + it.map(function (x, i) {
+      var on = x[0] === st, can = x[0] === 'load' || (x[0] === 'rules' && P.built) || (x[0] === 'prog' && conf);
+      return '<button type="button" class="sst-i' + (on ? ' on' : '') + '" data-act="p-stage" data-k="' + x[0] + '"' + (can ? '' : ' disabled') + '><span>' + x[1] + '</span>' + x[2] + '</button>';
+    }).join('') + '</div>';
+  }
+  function loadHtml() {
+    return '<label class="drop' + (P.over ? ' over' : '') + '" id="drop"><input type="file" id="pfile" multiple accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.md,.png,.jpg,.jpeg,.webp,.mp3,.m4a,.wav,.ogg,.webm,audio/*,image/*"><span class="ic">' + ICON.file + '</span><b>Перетащите файлы или нажмите, чтобы выбрать</b><small>' + (IN_ART ? 'PDF, Word, Excel, CSV и текст' : 'PDF, Word, Excel, CSV, текст, фото и аудио') + '</small></label>' +
+      '<p class="hint">Лучше всего подходят регламенты, инструкции и переписка, где объясняют, как работать. Из презентаций и сценариев правила почти не находятся</p>' +
+      '<p class="flash" id="flash" role="status"' + (P.flash ? '' : ' hidden') + '>' + esc(P.flash || '') + '</p>' +
+      '<div id="matlist">' + matHtml() + '</div>' +
+      '<div class="row gap-s"><button class="lnk" type="button" data-act="p-paste">' + ICON.text + (P.paste ? 'Скрыть поле для текста' : 'Вставить текст') + '</button><span id="micbox">' + micHtml() + '</span></div>' +
+      (P.mnote ? '<p class="hint err">' + esc(P.mnote) + '</p>' : '') +
+      (P.paste ? '<div class="panel-in"><textarea class="ed" id="pt" placeholder="Вставьте регламент, переписку или заметки с правилами"></textarea><div class="row"><button class="btn sm" type="button" data-act="p-addtext">Добавить текст</button></div></div>' : '') +
+      '<div class="nextbar"><span id="matsum">' + matSum() + '</span><button class="btn" type="button" id="buildbtn" data-act="p-build"' + (P.mats.some(function (m) { return m.status === 'ok'; }) && !P.mats.some(function (m) { return m.status === 'work'; }) ? '' : ' disabled') + '>Найти правила</button></div>' +
+      (P.note ? '<p class="note-err" role="alert">' + esc(P.note) + '</p>' : '') +
+      '<p class="demo">Нет материалов под рукой? <button class="lnk" type="button" data-act="p-demo">Попробуйте на примере регламента</button></p>';
+  }
+  function rulesHtml() {
+    if (!P.rules.length) return '<div class="panel-in"><p><b>Правил не нашлось</b></p><p class="hint">В текстах нет фраз вроде «нужно», «нельзя», «обязательно», «не более». Добавьте регламент или инструкцию</p><div class="row"><button class="btn sm" type="button" data-act="p-stage" data-k="load">Добавить материалы</button></div></div>';
+    var fl = Eng.flags(P.rules), conf = P.rules.filter(function (r) { return r.ok; }).length, tot = P.rules.length, bySec = {}, order = [], flt = P.filter || 'all';
+    P.rules.forEach(function (r) { if (!bySec[r.section]) { bySec[r.section] = []; order.push(r.section); } bySec[r.section].push(r); });
+    var h = '<div class="rsum"><div><b>Нашли ' + plural(tot, 'правило', 'правила', 'правил') + ' в ' + plural(order.length, 'разделе', 'разделах', 'разделах') + '</b><p class="hint">Прочитайте каждое и нажмите «Верно». Если что-то не так, исправьте или удалите</p></div>' +
+      '<div class="pbar"><i style="width:' + Math.round(conf / tot * 100) + '%"></i></div><p class="hint">Подтверждено ' + conf + ' из ' + tot + '</p>' +
+      '<div class="row"><button class="btn sm sec" type="button" data-act="p-allhigh">Подтвердить все с явными признаками</button></div></div>';
+    h += '<div class="seg sm">' + [['all', 'Все ' + tot], ['todo', 'Не проверены ' + (tot - conf)], ['ok', 'Подтверждены ' + conf]].map(function (x) { return '<button type="button" data-act="p-filter" data-k="' + x[0] + '" aria-pressed="' + (flt === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var shown = 0;
+    order.forEach(function (s) {
+      var list = bySec[s].filter(function (r) { return flt === 'all' || (flt === 'ok' ? r.ok : !r.ok); });
+      if (!list.length) return; shown += list.length;
+      h += '<section class="rsec"><h4 class="sec-t">' + esc(s) + ' <small>' + bySec[s].filter(function (r) { return r.ok; }).length + ' из ' + bySec[s].length + '</small></h4>' + list.map(function (r) { return ruleCard(r, fl); }).join('') + '</section>';
+    });
+    if (!shown) h += '<p class="hint">Здесь пока пусто</p>';
+    if (P.note) h += '<p class="note-err" role="alert">' + esc(P.note) + '</p>';
+    h += '<p class="demo"><button class="lnk" type="button" data-act="p-skip">' + (P.showSk ? 'Скрыть пропущенные фразы' : 'Показать фразы, которые не стали правилами (' + P.skipped.length + ')') + '</button></p>';
+    if (P.showSk) h += '<div class="sklist">' + (P.skipped.length ? P.skipped.slice(0, 60).map(function (r) { return '<div class="skr"><span>' + esc(Eng.capFirst(r.src[0].text)) + '</span><button class="lnk" type="button" data-act="p-addsk" data-id="' + r.id + '">Сделать правилом</button></div>'; }).join('') : '<p class="hint">Пропущенного нет</p>') + '</div>';
+    h += '<div class="nextbar"><span>' + (conf ? 'Программа соберётся из ' + plural(conf, 'подтверждённого правила', 'подтверждённых правил', 'подтверждённых правил') : 'Подтвердите хотя бы одно правило') + '</span><button class="btn" type="button" data-act="p-prog"' + (conf ? '' : ' disabled') + '>Собрать программу</button></div>';
+    return h;
+  }
+  function renderRules() { var n = $('#stagebox'); if (n && P.stage === 'rules') n.innerHTML = rulesHtml(); else if (n) n.innerHTML = loadHtml(); }
+  function secMaterials() {
+    if (P.stage !== 'load' && P.stage !== 'rules') P.stage = P.built ? 'rules' : 'load';
+    if (P.stage === 'rules' && !P.built) P.stage = 'load';
+    return '<div class="card"><h2>Материалы компании</h2><p class="lead">' + (P.stage === 'load' ? 'Загрузите регламенты и инструкции. Мы найдём в них правила, а вы их проверите' : 'Это правила, которые мы нашли в ваших материалах. Из подтверждённых соберётся обучение') + '</p>' + stepper() +
+      '<div id="stagebox" class="stage">' + (P.stage === 'rules' ? rulesHtml() : loadHtml()) + '</div>' +
+      (P.mats.length || P.built ? '<p class="demo"><button class="lnk muted" type="button" data-act="p-reset">Начать заново</button></p>' : '') + '</div>';
+  }
+
+  /* --- экран «Программа» --- */
+  function pg(k) { var st = S.role === 'sp' ? (P.sprog || (P.sprog = {})) : P.prog; return st[k] || (st[k] = { a: {}, c3: {}, c4: {}, n4: '', sent: false }); }
+  function asRole(r, fn) { var o = S.role; S.role = r; try { return fn(); } finally { S.role = o; } }
+  function spSecs(part) { return part === 'co' ? (S.approved ? coSecs() : []) : baseSecs(); }
+  function spStats() { return asRole('sp', function () { var all = baseSecs().concat(S.approved ? coSecs() : [], ansSecs()), sum = 0, err = 0; all.forEach(function (s) { sum += secPct(s); var g = pg(s.key); s.tasks.forEach(function (t) { if (g.a[t.id] !== undefined && g.a[t.id] !== t.a) err++; }); }); return { pct: all.length ? Math.round(sum / all.length) : 0, err: err }; }); }
+  function rot(arr, a, seed) { var sh = Eng.hash(seed) % arr.length; return { opts: arr.slice(sh).concat(arr.slice(0, sh)), a: (a - sh + arr.length) % arr.length }; }
+  function baseSecs() {
+    return ROLE_BASE.map(function (c) {
+      var tasks = [];
+      c.quiz.forEach(function (q, i) { var r = rot(q[1], q[2], q[0]); tasks.push({ id: 'q' + i, level: 1, q: q[0], opts: r.opts, a: r.a, why: 'Верный ответ: «' + q[1][q[2]] + '»', src: SRC_BASE }); });
+      if (c.err) { var e = rot(c.err[1], c.err[2], c.err[0]); tasks.push({ id: 'e', level: 2, q: c.err[0], opts: e.opts, a: e.a, why: c.err[3], src: SRC_BASE, vis: c.vis }); }
+      return { key: c.id, name: c.t, theory: c.theory, tasks: tasks, check: c.check, l3: c.task[0], items: c.task[1], base: true };
+    });
+  }
+  /* краткая сводка теории раздела: из подтверждённых правил и контекста профессии */
+  function coTheory(s) {
+    var rs = s.rules || [], n = rs.length, role = String((S.vac && S.vac.role) || 'специалист').toLowerCase();
+    var word = n % 10 === 1 && n % 100 !== 11 ? 'правило' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'правила' : 'правил');
+    var out = [];
+    var row = function (b, t) { return '<li class="dm"><span>' + (b ? '<b>' + esc(b) + ':</b> ' : '') + t + '</span></li>'; };
+    var list = function (t) { return rs.filter(function (r) { return r.type === t; }).slice(0, 4).map(function (r) { return esc(Eng.disp(r)); }).join('; '); };
+    out.push(row('', 'Вы работаете как ' + esc(role) + '. В разделе «' + esc(s.name) + '» ' + n + ' ' + word + ' вашей компании. Карточку товара проверяет модерация площадки, поэтому правила нужно выполнять так, как они написаны.'));
+    [['obl', 'Обязательно'], ['proh', 'Нельзя'], ['rec', 'Желательно'], ['allow', 'Можно']].forEach(function (g) { var t = list(g[0]); if (t) out.push(row(g[1], t)); });
+    var nums = []; rs.forEach(function (r) { if (r.param && Eng.numParam(r.param) && nums.indexOf(r.param) < 0) nums.push(r.param); });
+    if (nums.length) out.push(row('Цифры, которые нужно помнить', esc(nums.slice(0, 6).join('; '))));
+    out.push(row('', '<b>Если правила нет</b>, не придумывайте своё, а спросите руководителя. Ответ станет новым правилом.'));
+    return out;
+  }
+  function coSecs() {
+    var conf = P.rules.filter(function (r) { return r.ok && !isAns(r); }), names = [];
+    conf.forEach(function (r) { if (names.indexOf(r.section) < 0) names.push(r.section); });
+    return names.map(function (n) {
+      var rs = conf.filter(function (r) { return r.section === n; }), sd = P.secs.filter(function (s) { return s.name === n; })[0] || { defs: [], expl: [] }, b = Eng.buildSection(n, rs);
+      return { key: 'c' + Eng.hash(n), name: n, rules: rs, defs: sd.defs, expl: sd.expl, tasks: b.tasks, prac: practiceFor(n, rs), check: b.check, l3: b.l3, items: b.check.length ? b.check : rs.map(function (r) { return Eng.capFirst(r.action); }) };
+    });
+  }
+  function isAns(r) { return /^Ответ/.test((r.src[0] || {}).file || ''); }
+  function curPart() { return S.role === 'sp' ? (P.spPart || 'base') : P.part; }
+  function ansSecs() {
+    var rs = P.rules.filter(function (r) { return r.ok && isAns(r); }); if (!rs.length) return [];
+    var b = Eng.buildSection('Ответы на спорные вопросы', rs);
+    return [{ key: 'ans', name: 'Ответы на спорные вопросы', rules: rs, defs: [], expl: [], tasks: b.tasks.slice(0, 3), check: b.check, l3: '', items: [], ans: true }];
+  }
+  function allSecs() { return baseSecs().concat(coSecs(), ansSecs()); }
+
+  /* ---- практика со свободным ответом: проверка обычным кодом ---- */
+  var PSTOP = /^(?:должн|нужн|обяза|необх|тольк|всегд|быть|перед|после|если|когда|можно|нельз|запре|долже|котор|чтобы|также|этот|такой|наших|наши|нашей|своей|своих|каждый|любой|более|менее|больше|меньше|можете|проверь|делаем|ставим|пишем|берем|берём|указыв|добавл|загруж|отвеча|предлаг|исполь|размещ|допуск|следует|требуе)/;
+  var CONCEPTS = [
+    ['тип вещи', /тип вещи|тип товара/, /худи|толстовк|свитшот|футболк|плать|куртк|кофт/],
+    ['бренд', /бренд/, /северн|бренд/],
+    ['цвет', /цвет/, /бел|черн|сер(ый|ое|ая|ого)|син|красн|зелен|беж|голуб|розов|желт|коричн|графит|молочн|хаки/],
+    ['главное свойство', /свойств/, /оверсайз|теплое|утепл|хлоп|мягк|свободн|флис/],
+    ['состав в процентах', /процент/, /\d+\s*%|процент/],
+    ['обмен', /обмен/, /обмен|замен/],
+    ['извинение', /извин/, /извин|простите|сожалеем/],
+    ['решение для покупателя', /решени/, /предлага|можем|обмен|замен|верн/],
+    ['согласование с руководителем', /согласов|согласи/, /соглас|руководител/],
+    ['таблица поставщика', /таблиц|сетк/, /таблиц|сетк|поставщик/],
+    ['формат JPG или PNG', /jpg|png/, /jpg|png/],
+    ['вертикальное фото 3:4', /3:4|вертикал/, /3:4|3 на 4|вертикал/],
+    ['белый фон', /белом фоне|белый фон/, /бел/]
+  ];
+  function hasFree(t, w) { var i = t.indexOf(w); while (i >= 0) { if (!/(?:^|\s)(?:без|не|нельзя|никаких|никогда)\s+(?:[а-яё]+\s+)?$/.test(t.slice(Math.max(0, i - 24), i))) return true; i = t.indexOf(w, i + 1); } return false; }
+  function stemW(w) { return w.toLowerCase().replace(/ё/g, 'е').slice(0, Math.max(4, Math.min(6, w.length - 2))); }
+  function keyStems(text, n) {
+    var ws = (String(text).match(/[А-ЯЁа-яёA-Za-z]{4,}/g) || []).filter(function (w) { return !PSTOP.test(w.toLowerCase().replace(/ё/g, 'е')); });
+    ws.sort(function (a, b) { return b.length - a.length; });
+    var out = []; ws.forEach(function (w) { var s = stemW(w); if (out.indexOf(s) < 0 && out.length < n) out.push(s); }); return out;
+  }
+  function practiceFor(name, rules) {
+    var n = Eng.low(name), pr;
+    if (/назв|описан|текст/.test(n)) pr = 'Составьте название и короткое описание карточки для худи оверсайз «Северная линия» по правилам компании';
+    else if (/отзыв|вопрос|покупат/.test(n)) pr = 'Покупатель пишет, что худи не подошло по размеру и он недоволен. Напишите ему ответ по правилам компании';
+    else if (/фото|визуал|изображ/.test(n)) pr = 'Напишите короткое ТЗ фотографу на съёмку худи оверсайз по правилам компании';
+    else if (/цен|акци|скидк/.test(n)) pr = 'Коллега спрашивает, можно ли поставить на худи скидку 20% к выходным. Напишите ему ответ по правилам компании';
+    else if (/размер|характер|атрибут/.test(n)) pr = 'Опишите, как вы заполните размеры и характеристики для нового худи и откуда возьмёте данные';
+    else pr = 'Опишите своими словами, как вы выполните задачу раздела «' + name + '» по правилам компании';
+    var need = [], seen = {};
+    rules.filter(function (r) { return r.type !== 'proh' && r.type !== 'allow'; }).forEach(function (r) {
+      var t = Eng.low(Eng.disp(r));
+      CONCEPTS.forEach(function (c) { if (!seen[c[0]] && c[1].test(t)) { seen[c[0]] = 1; need.push({ name: c[0], rx: c[2], rule: Eng.disp(r) }); } });
+    });
+    need = need.slice(0, 5);
+    var stop = [];
+    rules.filter(function (r) { return r.type === 'proh'; }).forEach(function (r) {
+      var t = Eng.disp(r), q = t.match(/«([^»]{2,30})»/g);
+      if (q) q.forEach(function (x) { stop.push({ w: stemW(x.replace(/[«»]/g, '')), show: x, rule: t }); });
+      else if (/нельзя|запрещ|не допускается|недопустимо/i.test(t)) { var obj = t.replace(/^.*?(?:нельзя|запрещено|запрещены|запрещается|не допускается|недопустимо)\s+[а-яё]+\s*/i, ''); (obj.match(/[а-яё]{4,}/gi) || []).filter(function (w) { return !/(ть|ться)$/.test(w) && !PSTOP.test(w.toLowerCase()) && !/^(фото|карточк|описани|назван|отзыв)/i.test(w); }).slice(0, 2).forEach(function (w) { stop.push({ w: stemW(w), show: w.toLowerCase(), rule: t }); }); }
+    });
+    var lim = 0, limRule = '';
+    if (/назв/.test(n)) rules.forEach(function (r) { var m = Eng.disp(r).match(/(\d+)\s*(?:символ|знак)/i); if (m && !lim) { lim = +m[1]; limRule = Eng.disp(r); } });
+    return { prompt: pr, need: need, stop: stop.slice(0, 4), lim: lim, limRule: limRule };
+  }
+  function checkText(p, text) {
+    var t = Eng.low(text).replace(/ё/g, 'е'), good = [], bad = [];
+    if (text.trim().length < 20) bad.push(['Ответ слишком короткий', 'Напишите хотя бы два предложения']);
+    p.need.forEach(function (x) { if (x.rx.test(t)) good.push('Есть ' + x.name); else bad.push(['Не хватает: ' + x.name, 'Правило «' + x.rule + '»']); });
+    var hit = p.stop.filter(function (x) { return hasFree(t, x.w); });
+    hit.forEach(function (x) { bad.push(['Есть запрещённое: ' + x.show, 'Правило «' + x.rule + '»']); });
+    if (p.stop.length && !hit.length) good.push('Нет запрещённых слов');
+    if (p.lim) { var first = text.split('\n')[0].trim(); if (first.length > p.lim) bad.push(['Название длиннее ' + p.lim + ' символов', 'Сейчас ' + first.length + '. Название — это первая строка ответа. Правило «' + p.limRule + '»']); else if (first) good.push('Название укладывается в ' + p.lim + ' символов'); }
+    return { good: good, bad: bad };
+  }
+  function pracHtml(s, g) {
+    var p = s.prac, mgr = S.role === 'mgr';
+    var crit = '<ul class="dml">' + p.need.map(function (x) { return '<li class="dm"><span>Есть ' + esc(x.name) + ' <small class="grey block">' + esc(x.rule) + '</small></span></li>'; }).join('') + p.stop.map(function (x) { return '<li class="dm"><span>Нет запрещённого: ' + esc(x.show) + '</span></li>'; }).join('') + (p.lim ? '<li class="dm"><span>Название не длиннее ' + p.lim + ' символов</span></li>' : '') + '</ul>';
+    if (mgr) return '<div class="qz"><span class="tag">Практика, свободный ответ</span><h4>' + esc(p.prompt) + '</h4><p class="hint">Специалист пишет ответ сам. Код проверяет его по правилам раздела</p>' + crit + '</div>';
+    var r = g.txr, h = '<div class="qz"><span class="tag">Практика, свободный ответ</span><h4>' + esc(p.prompt) + '</h4><textarea class="ed" data-tx="' + s.key + '" placeholder="Напишите ответ здесь">' + esc(g.tx || '') + '</textarea><div class="row"><button class="btn" type="button" id="txbtn" data-act="p-txcheck" data-s="' + s.key + '"' + ((g.tx || '').trim().length < 10 ? ' disabled' : '') + '>Проверить</button></div>';
+    if (r) {
+      h += '<div class="fb good"><b>' + ICON.ok + 'Что верно</b>' + (r.good.length ? '<ul>' + r.good.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Пока ничего из правил раздела не нашли</p>') + '</div>';
+      h += '<div class="fb bad"><b>Где ошибка</b>' + (r.bad.length ? '<ul>' + r.bad.map(function (x) { return '<li><b>' + esc(x[0]) + '</b> ' + esc(x[1]) + '</li>'; }).join('') + '</ul>' : '<p>Ошибок не нашли, можно отправлять</p>') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function secPct(s) {
+    var g = pg(s.key), done = 0, total = s.tasks.length + (s.ans ? 0 : 2) + (s.prac ? 1 : 0);
+    if (s.prac && g.txr) done++;
+    s.tasks.forEach(function (t) { if (g.a[t.id] !== undefined) done++; });
+    if (s.items.length && s.items.every(function (_, i) { return g.c3[i]; })) done++;
+    if (g.sent) done++;
+    return Math.round(done / total * 100);
+  }
+  function visHtml(v) {
+    if (v === 'card') return '<div class="vis"><b>Худи оверсайз</b><ul class="vc">' + [['Название', 'Худи оверсайз', 1], ['Фото', 'одно фото', 1], ['Видео', 'нет', 0], ['Описание', 'пусто', 0], ['Характеристики', 'указан цвет', 1], ['Rich-контент', 'нет', 0]].map(function (r) { return '<li class="' + (r[2] ? 'y' : 'n') + '"><i></i><span>' + r[0] + '</span><em>' + r[1] + '</em></li>'; }).join('') + '</ul></div>';
+    if (v === 'photos') {
+      var qr = '1111111100000111011101010110111010101100111011001011111110000000'.split('').map(function (c) { return '<s class="' + (c === '1' ? 'k' : '') + '"></s>'; }).join('');
+      return '<div class="vis ph3"><figure><div class="pho a"><span class="pill">1 990 ₽</span></div><figcaption>Фото 1</figcaption></figure><figure><div class="pho b"><div class="qr">' + qr + '</div></div><figcaption>Фото 2</figcaption></figure><figure><div class="pho c"></div><figcaption>Фото 3</figcaption></figure></div>';
+    }
+    if (v === 'funnel') return '<div class="vis"><div class="ftb"><div class="fr fh"><span>Карточка</span><span>Показы</span><span>Клики</span><span>CTR</span><span>Корзина</span><span>Заказы</span></div>' + FUNNEL.map(function (r) { return '<div class="fr"><span>' + r[0] + '</span><span>' + fmt(r[1]) + '</span><span>' + r[2] + '</span><span>' + r[3] + '</span><span>' + r[4] + '</span><span>' + r[5] + '</span></div>'; }).join('') + '</div></div>';
+    return '';
+  }
+  function li(t) { var p = String(t).split('|v'); return '<li class="dm"><span>' + esc(p[0]) + (p.length > 1 ? ' <small class="grey">Сверяй со справкой площадки</small>' : '') + '</span></li>'; }
+  function checkList(s, lvl, items, g) { return '<div class="check">' + items.map(function (c, i) { var on = (lvl === 3 ? g.c3 : g.c4)[i]; return '<label><input type="checkbox" data-pc="' + lvl + '" data-s="' + s.key + '" data-i="' + i + '"' + (on ? ' checked' : '') + '>' + esc(c) + '</label>'; }).join('') + '</div>'; }
+  function tasksHtml(s) {
+    var g = pg(s.key), h = '', mgr = S.role === 'mgr';
+    s.tasks.forEach(function (t) {
+      var ans = g.a[t.id], done = ans !== undefined, ok = done && ans === t.a;
+      h += '<div class="qz"><span class="tag">' + (t.level === 1 ? 'Тест, узнай правило' : 'Кейс, рабочая ситуация') + '</span>' + (t.vis ? visHtml(t.vis) : '') + '<h4>' + esc(t.q) + '</h4>' + (t.quote ? '<blockquote class="qq">' + esc(t.quote) + '</blockquote>' : '') + '<div class="opts">' +
+        t.opts.map(function (o, i) { return '<button type="button" class="opt' + (done ? (i === t.a ? ' good' : (i === ans ? ' bad' : '')) : '') + '" data-act="p-ans" data-s="' + s.key + '" data-t="' + t.id + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + esc(o) + '</button>'; }).join('') + '</div>' +
+        (done ? '<div class="why ' + (ok ? 'g' : 'b') + '"><b>' + (ok ? 'Верно' : 'Неверно') + '</b>' + esc(t.why) + (t.src ? '<small>' + esc(t.src) + '</small>' : '') + '</div>' : '') + '</div>';
+    });
+    if (s.prac) h += pracHtml(s, g);
+    var all3 = s.items.length && s.items.every(function (_, i) { return g.c4[i]; });
+    if (s.ans) h += '';
+    else if (mgr) h += '<div class="qz"><span class="tag">Итоговая задача раздела</span><h4>' + esc(s.l3) + '</h4><p class="hint">Специалист делает её сначала по чек-листу, потом сам, и отправляет наставнику</p><ul class="dml">' + s.items.map(function (c) { return '<li class="dm"><span>' + esc(c) + '</span></li>'; }).join('') + '</ul></div>';
+    else h += '<div class="qz"><span class="tag">Уровень 3, сделай по чек-листу</span><h4>' + esc(s.l3) + '</h4><p class="hint">Читай и делай. Отмечай пункты по ходу работы</p>' + checkList(s, 3, s.items, g) + '</div>';
+    if (!mgr && !s.ans) h += '<div class="qz"><span class="tag">Уровень 4, сделай сам</span><h4>' + esc(s.l3) + '</h4><p class="hint">Подсказок нет. Сделайте задачу сами, потом сверьтесь с чек-листом</p><textarea class="ed" data-p4="' + s.key + '" placeholder="Заметки или ссылка на результат">' + esc(g.n4) + '</textarea><p class="sub-s">Самопроверка, сделай и сверь</p>' + checkList(s, 4, s.items, g) +
+      '<div class="row">' + (g.sent ? '<span class="ok-plate">' + ICON.ok + 'Отправлено наставнику</span>' : '<button class="btn" type="button" data-act="p-send" data-s="' + s.key + '"' + (all3 ? '' : ' disabled') + '>Отправить наставнику</button>' + (all3 ? '' : '<span class="hint">Сначала отметьте все пункты самопроверки</span>')) + '</div></div>';
+    if (mgr && !s.ans) h = h; 
+    var pages = h.split('<div class="qz">').filter(Boolean).map(function (x) { return '<div class="qz">' + x; }), n = pages.length;
+    P.ti = P.ti || {}; var k = Math.min(P.ti[s.key] || 0, n - 1);
+    var nav = '<div class="tnav"><button class="btn sm sec" type="button" data-act="p-ti" data-s="' + s.key + '" data-d="-1"' + (k ? '' : ' disabled') + '>Назад</button><span class="tdots">' +
+      pages.map(function (_, i) { var t = s.tasks[i], dn = t ? g.a[t.id] !== undefined : false; return '<button type="button" class="tdot' + (i === k ? ' on' : '') + (dn ? ' dn' : '') + '" data-act="p-tj" data-s="' + s.key + '" data-i="' + i + '" aria-label="Задание ' + (i + 1) + '"></button>'; }).join('') +
+      '</span><button class="btn sm" type="button" data-act="p-ti" data-s="' + s.key + '" data-d="1"' + (k < n - 1 ? '' : ' disabled') + '>Дальше</button></div>';
+    return '<p class="hint">Задание ' + (k + 1) + ' из ' + n + '</p>' + pages[k] + nav;
+  }
+  function progBody(part, secs) {
+    var i = Math.min(P.chap[part] || 0, secs.length - 1), s = secs[i], tab = P.tab[part], mgr = S.role === 'mgr', tabs = part === 'ans' ? [['rules', 'Новые правила'], ['tasks', 'Тренировка']] : (part === 'co' ? [['theory', 'Теория'], ['rules', 'Правила'], ['tasks', 'Задания'], ['check', 'Чек-лист']] : [['theory', 'Теория'], ['tasks', 'Задания'], ['check', 'Чек-лист']]);
+    if (!tabs.some(function (t) { return t[0] === tab; })) tab = tabs[0][0];
+    var p = secPct(s), body = '';
+    if (tab === 'theory') {
+      if (s.base) body = '<p class="hint">Коротко, что специалист должен знать перед заданиями</p><ul class="dml">' + s.theory.map(li).join('') + '</ul><p class="src">' + esc(SRC_BASE) + '</p>';
+      else { var all = s.defs.map(function (d) { return [d, 'Определение']; }).concat(s.expl.map(function (d) { return [d, 'Пояснение']; }));
+        body = '<p class="hint">Коротко, что специалист должен знать перед заданиями</p><ul class="dml">' + coTheory(s).join('') + '</ul>' +
+          (all.length ? '<ul class="dml">' + all.map(function (d) { return '<li class="dm"><span>' + esc(d[0].t) + ' <small class="grey">' + d[1] + ', ' + esc(d[0].file) + '</small></span></li>'; }).join('') + '</ul>' : '') +
+          '<p class="src">Собрано из правил вашей компании и основ профессии</p>'; }
+    } else if (tab === 'rules') body = '<ul class="dml">' + s.rules.map(function (r) { return '<li class="dm"><span>' + (s.ans ? '<span class="tag nr">Новое правило от руководителя</span><br>' : '') + esc(Eng.disp(r))  + '<small class="grey block">' + esc(r.src[0].file) + '</small></span></li>'; }).join('') + '</ul>';
+    else if (tab === 'tasks') body = tasksHtml(s);
+    else body = '<p class="when">Когда проверять: перед отправкой результата</p>' + (s.check.length ? '<ul class="dml">' + s.check.map(li).join('') + '</ul>' : '<p class="hint">Для этого раздела пока нет пунктов. Подтвердите больше правил</p>') + (s.base ? '<p class="src">' + esc(SRC_BASE) + '</p>' : '');
+    return '<div class="prog' + (secs.length === 1 ? ' one' : '') + '">' + (secs.length === 1 ? '' : '<aside class="chaps">') + (secs.length === 1 ? [] : secs).map(function (c, k) { var pc = secPct(c); return '<button type="button" class="chap' + (k === i ? ' cur' : '') + '" data-act="p-chap" data-i="' + k + '"><i class="' + (pc === 100 ? 'on' : '') + '"></i><span>' + esc(c.name) + '</span>' + (mgr ? '' : '<em>' + pc + '%</em>') + '</button>'; }).join('') + (secs.length === 1 ? '' : '</aside>') +
+      '<div class="pc">' + (secs.length === 1 ? '' : '<p class="hint">' + (part === 'base' ? 'Глава ' : 'Раздел ') + (i + 1) + ' из ' + secs.length + '</p>') + '<p class="hint" hidden>' + (part === 'base' ? 'Глава ' : 'Раздел ') + (i + 1) + ' из ' + secs.length + '</p><h3 class="sub-h">' + esc(s.name) + '</h3>' + (mgr ? '' : '<div class="bar2"><i style="width:' + p + '%"></i></div><p class="hint">Прогресс раздела ' + p + '%</p>') + '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (t[0] === tab) + '" data-act="p-tab" data-k="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="tb">' + body + '</div>' + (S.role === 'sp' && !s.ans ? askBox(s) : '') + '</div></div>';
+  }
+  function askBox(s) {
+    var mine = (P.asks || []).filter(function (x) { return x.sec === s.name; });
+    return '<div class="ask"><b>Не нашли ответ в правилах?</b><p class="hint">Вопрос уйдёт руководителю. Его ответ станет правилом для всех</p>' +
+      mine.map(function (x) { return '<div class="askr"><span>' + esc(x.q) + '</span>' + (x.ans ? '<small><b>Ответ руководителя</b> ' + esc(x.ans) + '</small>' : '<small class="grey">Ждёт ответа руководителя</small>') + '</div>'; }).join('') +
+      (P.askSent === s.name ? '<p class="okline">' + ICON.ok + 'Вопрос отправлен руководителю</p>' : '') + '<textarea class="ed sm" id="askq" placeholder="Например, можно ли ставить скидку на комплект"></textarea><div class="row"><button class="btn sm" type="button" id="askbtn" disabled data-act="p-ask" data-n="' + esc(s.name) + '" data-b="' + (s.base ? 1 : 0) + '">Спросить наставника</button></div></div>';
+  }
+  function secProgram() {
+    var part = P.part, secs = part === 'base' ? baseSecs() : coSecs();
+    var appr = S.approved ? '<span class="ok-plate">' + ICON.ok + 'Утверждена</span><button class="btn sm sec" type="button" data-act="p-tosp">Глазами специалиста</button>' : '<button class="btn" type="button" data-act="approve"' + (coSecs().length ? '' : ' disabled') + '>Утвердить программу</button>';
+    var h = '<div class="card"><div class="hrow"><div><h2>Программа обучения</h2><p class="lead">Так выглядит обучение, которое пройдёт ваш специалист за 4 недели. Проверьте его и утвердите</p></div><div class="row">' + appr + '</div></div>' +
+      '<div class="pov2"><button type="button" data-act="p-part" data-k="base" aria-pressed="' + (part === 'base') + '"><b>Неделя 1</b><span>Основы профессии</span><small>Одинаковые для всех компаний</small></button><button type="button" data-act="p-part" data-k="co" aria-pressed="' + (part === 'co') + '"><b>Недели 2–4</b><span>Правила компании</span><small>' + (coSecs().length ? 'Из ваших материалов, ' + plural(coSecs().length, 'раздел', 'раздела', 'разделов') : 'Пока пусто, загрузите материалы') + '</small></button></div>' +
+      '<p class="hint">В каждой главе теория, задания и чек-лист. Задания можно пройти самому, как специалист. Ваши ответы не попадают в его прогресс</p>';
+    if (!secs.length) h += '<div class="panel-in"><p>' + (P.built ? 'Пока нет подтверждённых правил. Подтвердите правила в разделе материалов, и здесь появятся главы.' : 'Недели 2–4 собираются из ваших материалов. Загрузите их и соберите правила.') + '</p><div class="row"><button class="btn" type="button" data-go="2">Перейти к материалам</button></div></div>';
+    else h += '<div id="phost">' + progBody(part, secs) + '</div>';
+    h += '<div class="done-bar"><span>Программа собрана за 3 минуты</span><span class="row"><button class="btn sm sec" type="button" data-act="p-dl-json">Скачать программу</button><button class="btn sm sec" type="button" data-act="p-dl-txt">Скачать чек-листы</button></span></div>';
+    return h + '</div>';
+  }
+  function renderProg() { var n = $('#phost'); if (!n) return; if (S.role === 'sp') { render(); return; } var secs = P.part === 'base' ? baseSecs() : coSecs(); if (secs.length) n.innerHTML = progBody(P.part, secs); }
+  function stripV(t) { return String(t).split('|v')[0]; }
+  function dl(name, text, mime) {
+    var anchor = function () { try { var u = URL.createObjectURL(new Blob([text], { type: mime + ';charset=utf-8' })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); } catch (e) { alert('Не получилось скачать файл. Откройте страницу в отдельной вкладке и попробуйте снова'); } };
+    if (!window.claude || !window.claude.use) return anchor();
+    window.claude.use('downloads').then(function (d) { if (d && d.save) return d.save({ filename: name, data: text }); throw new Error('no'); }).catch(anchor);
+  }
+  function exportJson() {
+    var q = function (s) { return s.tasks.map(function (t) { return { level: t.level, question: t.q, options: t.opts, correct: t.opts[t.a], explanation: t.why, source: t.src }; }); };
+    var out = { format: 'junifai-program', created: new Date().toISOString(),
+      base: baseSecs().map(function (s) { return { title: s.name, theory: s.theory.map(stripV), tasks: q(s), practice: { title: s.l3, steps: s.items }, checklist: s.check.map(stripV), source: SRC_BASE }; }),
+      company: coSecs().map(function (s) { return { section: s.name, definitions: s.defs, explanations: s.expl, rules: s.rules.map(function (r) { return { type: Eng.TYPES[r.type], when: r.when, action: r.action, param: r.param, often_mistakes: !!r.often, sources: r.src }; }), tasks: q(s), practice: { title: s.l3, steps: s.items }, checklist: s.check, when_to_check: 'Перед отправкой результата' }; }) };
+    dl('junifai-programma.json', JSON.stringify(out, null, 2), 'application/json');
+  }
+  function exportTxt() {
+    var t = 'Чек-листы программы JunifAI\n\nКогда проверять: перед отправкой результата\n';
+    function blk(title, arr) { t += '\n' + title + '\n' + arr.map(function (c) { return '[ ] ' + stripV(c); }).join('\n') + '\n'; }
+    t += '\n== База роли, неделя 1 ==\n'; baseSecs().forEach(function (s) { blk(s.name, s.check); });
+    var co = coSecs(); t += '\n== Правила компании, недели 2–4 ==\n'; if (!co.length) t += '\n(пока нет подтверждённых правил)\n'; co.forEach(function (s) { blk(s.name, s.check); });
+    dl('junifai-chek-listy.txt', t, 'text/plain');
+  }
+
+  function secDisputes() {
+    var asks = (P.asks || []).slice().reverse(), h = '';
+    h += '<div class="card"><h2>Спорные вопросы</h2><p class="lead">Сюда приходят вопросы специалистов, которых ещё нет в ваших регламентах. Ваш ответ станет новым правилом и появится у специалиста</p><div class="qs">';
+    asks.forEach(function (x) {
+      if (x.ans) h += '<div class="q closed"><span class="ok-ic">' + ICON.ok + '</span><div><b>Правило добавлено в программу</b><span>' + esc(x.ans) + '</span><small class="grey block">Вопрос: ' + esc(x.q) + '</small></div></div>';
+      else h += '<div class="q"><div><span class="tag">Вопрос специалиста · ' + esc(x.sec) + '</span></div><h4>' + esc(x.q) + '</h4><textarea class="ed sm" id="ans-' + x.id + '" placeholder="Напишите ответ как правило, например «Можно, если…»"></textarea><div class="row"><button class="btn" type="button" data-act="p-answer" data-id="' + x.id + '">Ответить и добавить в правила</button></div></div>';
+    });
+    DISP.forEach(function (d, i) {
+      var a = S.disp[i];
+      if (a !== null) h += '<div class="q closed"><span class="ok-ic">' + ICON.ok + '</span><div><b>Правило добавлено в программу</b><span>' + (a ? d.yes : d.no) + '</span></div></div>';
+      else h += '<div class="q"><div><span class="tag">Пример вопроса</span></div><h4>' + d.q + '</h4><div class="why"><b>Почему ИИ-наставник не уверен</b>' + d.why + '</div><div class="row"><button class="btn" type="button" data-act="disp" data-i="' + i + '" data-v="1">Да</button><button class="btn sec" type="button" data-act="disp" data-i="' + i + '" data-v="0">Нет</button></div></div>';
+    });
+    return h + '</div><p class="hint">Чтобы появился новый вопрос, откройте кабинет «Специалист» и нажмите «Спросить наставника» в любой главе</p></div>';
+  }
+  function chipFor(c, i) {
+    if (c[3] === 'quit') return '<span class="chip mag">Отказался</span>';
+    if (c[3] === 'ready') return S.inv[i] ? '<span class="chip blue">Приглашён</span>' : '<span class="chip pink">Готов</span>';
+    return '<span class="chip ice">Учится</span>';
+  }
+  function secCands() {
+    return '<div class="card"><h2>Кандидаты</h2><p class="lead">Специалисты, которые проходят вашу программу. Приглашайте на собеседование тех, кто дошёл до конца</p>' +
+      '<div class="tbl" role="table"><div class="tr th" role="row"><span>Имя</span><span>Прогресс</span><span>Ошибки</span><span>Статус</span><span></span></div>' +
+      (function () { var st = spStats(), c = ['Вы, демо-специалист', st.pct, st.err, st.pct === 100 ? 'ready' : 'learn']; return '<div class="tr me" role="row"><span class="nm">' + c[0] + '<small class="grey block">прогресс из кабинета «Специалист»</small></span><span class="bar"><i><s style="width:' + c[1] + '%"></s></i>' + c[1] + '%</span><span class="er">' + c[2] + ' ' + (c[2] === 1 ? 'ошибка' : (c[2] > 1 && c[2] < 5 ? 'ошибки' : 'ошибок')) + '</span><span class="st">' + (c[3] === 'ready' ? '<span class="chip pink">Готов</span>' : '<span class="chip ice">Учится</span>') + '</span><span class="ac"><button class="btn sm sec" type="button" data-act="p-tosp">Открыть кабинет</button></span></div>'; })() +
+      CAND.map(function (c, i) {
+        var act = c[3] === 'ready' && !S.inv[i] ? '<button class="btn sm" type="button" data-act="inv" data-i="' + i + '">Пригласить</button>' : '';
+        return '<div class="tr" role="row"><span class="nm">' + c[0] + '</span><span class="bar"><i><s style="width:' + c[1] + '%"></s></i>' + c[1] + '%</span><span class="er' + (c[2] >= 6 ? ' hi' : '') + '">' + c[2] + ' ' + (c[2] === 1 ? 'ошибка' : (c[2] > 1 && c[2] < 5 ? 'ошибки' : 'ошибок')) + '</span><span class="st">' + chipFor(c, i) + '</span><span class="ac">' + act + '</span></div>';
+      }).join('') + '</div></div>';
+  }
+
+  /* ---- кабинет специалиста ---- */
+  function spHtml() {
+    var part = P.spPart || 'base';
+    var secs = part === 'ans' ? ansSecs() : spSecs(part), st = spStats();
+    var side = '<aside class="side"><button class="mnav-btn" type="button" id="mbtn" aria-expanded="' + S.menu + '">' + (part === 'base' ? 'Неделя 1' : 'Недели 2–4') + ' · пройдено ' + st.pct + '%</button><h3>Специалист</h3><div class="pbox2"><b>' + st.pct + '%</b><span>пройдено</span><div class="bar2"><i style="width:' + st.pct + '%"></i></div><small>Ошибок ' + st.err + '</small></div><div class="nav' + (S.menu ? ' open' : '') + '">' +
+      [['base', '1', 'Неделя 1', 'Основы профессии'], ['co', '2', 'Недели 2–4', S.approved ? 'Правила компании' : 'Откроется после утверждения'], ['ans', '3', 'Ответы на спорные вопросы', ansSecs().length ? plural(ansSecs()[0].rules.length, 'новое правило', 'новых правила', 'новых правил') : 'Пока нет ответов']].map(function (x) { return '<button type="button" data-act="p-part" data-k="' + x[0] + '"' + (part === x[0] ? ' aria-current="true"' : '') + '><span class="n">' + x[1] + '</span><span class="nt">' + x[2] + '<small>' + x[3] + '</small></span></button>'; }).join('') + '</div></aside>';
+    var TT = { base: ['Неделя 1. Основы профессии', 'Общая часть для любого контент-менеджера маркетплейсов. Читайте теорию, решайте задания, сверяйтесь с чек-листом'], co: ['Недели 2–4. Правила компании', 'Правила вашей компании, которые утвердил руководитель. Читайте теорию, решайте задания, сверяйтесь с чек-листом'], ans: ['Ответы на спорные вопросы', 'Новые правила, которые руководитель добавил в ответ на вопросы. Прочитайте их и пройдите короткую тренировку'] }[part];
+    var h = '<div class="app">' + side + '<div class="main"><div class="card"><h2>' + TT[0] + '</h2><p class="lead">' + TT[1] + '</p>';
+    if (!secs.length && part === 'ans') h += '<div class="panel-in"><p><b>Пока ответов нет</b></p><p class="hint">Задайте вопрос в любой главе через «Спросить наставника». Когда руководитель ответит, здесь появится новое правило и тренировка по нему</p></div>';
+    else if (!secs.length) h += '<div class="panel-in"><p><b>Эта часть откроется после утверждения</b></p><p class="hint">Руководитель загружает регламенты, проверяет правила и утверждает программу. Пока можно пройти неделю 1</p><div class="row"><button class="btn sm" type="button" data-act="p-part" data-k="base">К неделе 1</button><button class="btn sm sec" type="button" data-role="mgr">Открыть кабинет руководителя</button></div></div>';
+    else h += '<div id="phost">' + progBody(part, secs) + '</div>';
+    return h + '</div>' + proto + '</div></div>';
+  }
+
+
+  var LECT = [
+    { t: 'Как устроена карточка товара', m: '5 минут', body: [
+      ['p', 'Карточка товара на маркетплейсе — это витрина. Покупатель решает за несколько секунд, читать её дальше или уйти. Поэтому в ней важны четыре вещи: название, фото, описание и характеристики.'],
+      ['h', 'Название'], ['p', 'Название отвечает на вопрос «что это». По нему карточку находит поиск. Начинайте с типа вещи, потом бренд, главное свойство и цвет. Длинное название маркетплейс обрежет, поэтому держитесь в пределах 60 знаков.'],
+      ['h', 'Фото'], ['p', 'Первое фото показывает вещь целиком на чистом фоне. Остальные показывают детали: ткань, застёжку, размер на модели. Чужие снимки брать нельзя.'],
+      ['h', 'Характеристики'], ['p', 'Размер, состав, цвет и сезон заполняйте точно по данным поставщика. Ошибка в размере почти всегда заканчивается возвратом.'],
+      ['ex', 'Пример названия', 'Кофта на молнии Лето хлопок бежевая'] ] },
+    { t: 'Размеры и таблица поставщика', m: '4 минуты', body: [
+      ['p', 'Размер — самая частая причина возвратов. Покупатель выбирает по цифрам, а не на глаз, и верит тому, что написано в карточке.'],
+      ['h', 'Откуда брать размеры'], ['p', 'Только из таблицы поставщика. Нельзя округлять, переводить «примерно» или придумывать свои значения.'],
+      ['h', 'Если сетки не совпадают'], ['p', 'Бывает, что у поставщика рост 170, а в вашей сетке диапазон 168–172. В такой ситуации ставьте сетку поставщика и добавляйте в карточку примечание о разнице. Тогда покупатель не ошибётся.'],
+      ['ex', 'Пример примечания', 'Размеры указаны по таблице поставщика. Наша сетка может отличаться на 1–2 см.'] ] },
+    { t: 'Как отвечать покупателям', m: '4 минуты', body: [
+      ['p', 'Ответ покупателю — часть продажи. Быстрый и вежливый ответ часто спасает заказ и рейтинг магазина.'],
+      ['h', 'Срок'], ['p', 'Отвечайте в течение трёх часов. Чем дольше пауза, тем выше шанс получить плохой отзыв.'],
+      ['h', 'Структура ответа'], ['p', 'Сначала признайте проблему, потом предложите решение, в конце скажите, что делать покупателю дальше. Если размер не подошёл, сначала предложите обмен, а возврат денег оставьте на второй шаг.'],
+      ['ex', 'Пример ответа', 'Здравствуйте! Жаль, что размер не подошёл. Мы можем обменять платье на другой размер, напишите, какой вам нужен.'] ] }
+  ];
+  function lecHtml() {
+    var L = LECT[S.lec];
+    return '<div class="card"><span class="tag" style="justify-self:start">Лекция ' + (S.lec + 1) + ' из ' + LECT.length + ' · ' + L.m + '</span><h2>' + esc(L.t) + '</h2><div class="lec-b">' +
+      L.body.map(function (b) { return b[0] === 'h' ? '<h3>' + esc(b[1]) + '</h3>' : (b[0] === 'ex' ? '<div class="lec-ex"><b>' + esc(b[1]) + '</b><span>' + esc(b[2]) + '</span></div>' : '<p>' + esc(b[1]) + '</p>'); }).join('') +
+      '</div><div class="row"><button class="btn" type="button" data-act="lecdone">' + (S.lec < LECT.length - 1 ? 'Прочитано, дальше' : 'Прочитано, к заданию') + '</button><button class="btn sec" type="button" data-act="totask">К заданию</button></div></div>';
+  }
+  function checkAnswer() {
+    var v = $('#spa'); S.spAns = v ? v.value : '';
+    var t = SPT[S.sp % SPT.length], ans = S.spAns.trim();
+    S.spRes = null;
+    if (!ans) { S.spRes = { st: 'empty', good: '', bad: 'Вы ничего не написали. Ответ нужен, чтобы я мог его проверить.', rule: t.rule }; S.spStage = 'result'; render(); return; }
+    if (ans.length < 8) { S.spRes = { st: 'wrong', good: '', bad: 'Ответ слишком короткий, по нему нельзя понять, что вы сделаете. Опишите действия подробнее.', rule: t.rule }; S.spStage = 'result'; render(); return; }
+    S.spStage = 'check'; render();
+    var done = function (r) { S.spRes = r; S.spStage = 'result'; if (S.role === 'sp') render(); };
+    if (!S.cap.sample) return done({ st: 'none', good: '', bad: 'ИИ-проверка сейчас недоступна, ответ не проверен. Откройте страницу в Claude и попробуйте снова.', rule: t.rule });
+    var prompt = 'Ты строгий, но доброжелательный наставник нового специалиста в магазине одежды на маркетплейсах. Проверь ответ специалиста на задание.\n' +
+      'Задание: ' + t.cond + '\nПравило компании: ' + t.rule + '\nОтвет специалиста: «' + ans.slice(0, 2000) + '»\n\n' +
+      'Оцени ответ только по тому, что в нём реально написано. Если ответ не по теме, бессмысленный или противоречит правилу, так и скажи прямо. Не хвали за то, чего нет. ' +
+      'Пиши простым языком, без длинного тире, слово «специалист» вместо «джун». Обращайся на «вы». ' +
+      'Верни только JSON: {"status":"ok" если ответ соответствует правилу, "partial" если верно частично, "wrong" если неверно или не по теме,"good":"что верно, пустая строка если ничего","bad":"что неверно или чего не хватает, пустая строка если всё верно","fix":"как лучше ответить, одним-двумя предложениями"}.';
+    S.cap.sample.json(prompt, { modelTier: 'quick', cache: false }).then(function (r) {
+      if (!r || ['ok', 'partial', 'wrong'].indexOf(r.status) < 0) throw new Error('bad');
+      done({ st: r.status, good: String(r.good || ''), bad: String(r.bad || ''), fix: String(r.fix || ''), rule: t.rule });
+    }).catch(function () { done({ st: 'none', good: '', bad: 'Не получилось проверить ответ. Нажмите «Исправить ответ» и отправьте ещё раз.', rule: t.rule }); });
+  }
+
+  /* ---- отрисовка ---- */
+  function render() {
+    var root = $('#root');
+    document.querySelectorAll('.switch button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.role === S.role ? 'true' : 'false'); });
+    if (S.role === 'sp') { root.innerHTML = spHtml(); return; }
+    var body = [secVacancy, secMaterials, secProgram, secDisputes, secCands][S.sec - 1]();
+    root.innerHTML = '<div class="app">' + sideHtml() + '<div class="main">' + body + proto + '</div></div>';
+  }
+  function go(n) {
+    S.sec = n; S.menu = false;
+    if (S.role === 'mgr' && n >= 3 && !S.toastShown.mgr) later(function () { if (S.role === 'mgr' && !S.toastShown.mgr && S.sec !== 4) { S.toastShown.mgr = true; showToast('Спорный случай, нужен ваш ответ', 'mgr4'); } }, 6000);
+    render(); window.scrollTo(0, 0);
+  }
+  /* --- действия раздела --- */
+  function micRender() { var n = $('#micbox'); if (n) n.innerHTML = micHtml(); }
+  function micStart() {
+    P.mnote = '';
+    if (IN_ART) { P.mnote = 'Запись с микрофона внутри просмотрщика Claude запрещена. Откройте файл прототипа отдельно в браузере или загрузите готовую запись'; micRender(); return; }
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) { P.mnote = 'Запись с микрофона в этом браузере недоступна. Загрузите готовый аудиофайл'; micRender(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      var ch = [], r = new MediaRecorder(st); P.rec = r;
+      r.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+      r.onstop = function () {
+        st.getTracks().forEach(function (t) { t.stop(); }); P.rec = null;
+        var b = new Blob(ch, { type: r.mimeType || 'audio/webm' });
+        if (!b.size) { P.mnote = 'Запись получилась пустой'; micRender(); return; }
+        micRender(); addFile(new File([b], 'Запись голоса ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }).replace(':', '.') + '.webm', { type: b.type }));
+      };
+      r.start(); micRender();
+    }).catch(function () { P.mnote = 'Не удалось включить микрофон. Разрешите доступ в браузере или загрузите готовый аудиофайл'; micRender(); });
+  }
+  function addMgrRule(text, section, file) {
+    var d = Eng.detect(Eng.low(text)), ty = d.type && Eng.TYPES[d.type] ? d.type : 'obl';
+    P.rules.push({ id: Eng.nextId(), section: section, type: ty, when: '', action: Eng.trunc(text, 12), full: text, disp: text, param: Eng.spans(text).join(', '), src: [{ file: file, text: text }], score: 5, ok: true });
+    P.built = true; persist();
+  }
+  function ruleBy(id) { return P.rules.filter(function (r) { return r.id === +id; })[0]; }
+  function pAct(a, el) {
+    var id = el.dataset.id, r, i;
+    if (a === 'p-demo') { if (!P.mats.some(function (m) { return m.name === 'Пример регламента.txt'; })) addText('Пример регламента.txt', DEMO_TEXT); buildRules(); }
+    else if (a === 'p-stage') { var k = el.dataset.k; if (k === 'prog') { P.part = 'co'; go(3); return; } P.stage = k; render(); window.scrollTo(0, 0); }
+    else if (a === 'p-filter') { P.filter = el.dataset.k; renderRules(); }
+    else if (a === 'p-paste') { P.paste = !P.paste; renderRules(); var t0 = $('#pt'); if (t0) t0.focus(); }
+    else if (a === 'p-reset') { if (P.rec) P.rec.stop(); wipe(); render(); }
+    else if (a === 'p-addtext') { var t = $('#pt'), v = t ? t.value.trim() : ''; if (!v) { P.note = 'Сначала вставьте текст'; renderRules(); return; } P.note = ''; addText('Вставленный текст ' + (P.mats.filter(function (m) { return /^Вставленный/.test(m.name); }).length + 1), v); t.value = ''; P.paste = false; renderRules(); }
+    else if (a === 'p-view') { P.openText[id] = !P.openText[id]; renderMats(); }
+    else if (a === 'p-rm') { P.mats = P.mats.filter(function (m) { return m.id !== id; }); renderMats(); }
+    else if (a === 'p-rec') { if (P.rec) P.rec.stop(); else micStart(); }
+    else if (a === 'p-build') buildRules();
+    else if (a === 'p-rec') { if (P.rec) P.rec.stop(); else micStart(); }
+    else if (a === 'p-ok') { r = ruleBy(id); if (r) { r.ok = !r.ok; S.approved = false; renderRules(); } }
+    else if (a === 'p-edit') { P.edit = +id; renderRules(); }
+    else if (a === 'p-cancel') { P.edit = null; renderRules(); }
+    else if (a === 'p-save') {
+      r = ruleBy(id); var box = el.closest('.rc'), g = function (k) { var e = box.querySelector('[data-ef="' + k + '"]'); return e ? e.value.trim() : ''; };
+      if (r) { var tx = g('text'); if (!tx) { P.note = 'Правило не может быть пустым'; renderRules(); return; } P.note = ''; r.section = g('section') || r.section; r.type = g('type') || r.type; r.disp = tx; var sc = Eng.splitCond(tx); r.when = sc.cond || ''; r.action = Eng.trunc(Eng.actionOf(sc.body, r.type) || tx, 12); r.full = r.action; r.param = Eng.spans(tx).join(', '); r.src = [{ file: (r.src[0] || {}).file || 'Добавлено вручную', text: tx }].concat(r.src.slice(1)); r.score = Math.max(r.score, 4); r.ok = true; P.edit = null; renderRules(); }
+    }
+    else if (a === 'p-del') { P.rules = P.rules.filter(function (x) { return x.id !== +id; }); S.approved = false; renderRules(); }
+    else if (a === 'p-src') { P.openSrc[id] = !P.openSrc[id]; renderRules(); }
+    else if (a === 'p-split') {
+      r = ruleBy(id); var two = r && Eng.twoActions(r.edited ? r.action : r.full);
+      if (two) { var idx = P.rules.indexOf(r), mk = function (txt) { var c = JSON.parse(JSON.stringify(r)); c.id = Eng.nextId(); c.full = txt; c.disp = txt; c.action = Eng.trunc(txt, 12); c.param = Eng.spans(txt).join(', '); c.ok = false; c.edited = true; return c; }; P.rules.splice(idx, 1, mk(two[0]), mk(two[1])); renderRules(); }
+    }
+    else if (a === 'p-merge') { r = ruleBy(id); var tg = r && Eng.flags(P.rules)[r.id].dup, to = tg && ruleBy(tg); if (to) { to.src = to.src.concat(r.src); P.rules = P.rules.filter(function (x) { return x.id !== r.id; }); renderRules(); } }
+    else if (a === 'p-allhigh') { P.rules.forEach(function (x) { if (x.score >= 3) x.ok = true; }); renderRules(); }
+    else if (a === 'p-skip') { P.showSk = !P.showSk; renderRules(); }
+    else if (a === 'p-addsk') { r = P.skipped.filter(function (x) { return x.id === +id; })[0]; if (r) { r.type = r.type || 'obl'; r.score = 2; r.notype = false; P.skipped = P.skipped.filter(function (x) { return x !== r; }); P.rules.push(r); P.edit = r.id; renderRules(); } }
+    else if (a === 'p-prog') { P.part = 'co'; go(3); }
+    else if (a === 'p-part') { if (S.role === 'sp') P.spPart = el.dataset.k; else P.part = el.dataset.k; S.menu = false; render(); }
+    else if (a === 'p-ask') { var q = $('#askq'), v = q ? q.value.trim() : ''; if (!v) return; P.asks = P.asks || []; P.asks.push({ id: 'a' + Date.now(), q: v, sec: el.dataset.n, base: el.dataset.b === '1', ans: '' }); P.askSent = el.dataset.n; render(); }
+    else if (a === 'p-answer') {
+      var qa = (P.asks || []).filter(function (x) { return x.id === id; })[0], ta = $('#ans-' + id), av = ta ? ta.value.trim() : '';
+      if (qa && av) { qa.ans = av; addMgrRule(av, 'Ответы на спорные вопросы', 'Ответ на вопрос специалиста'); render(); }
+    }
+    else if (a === 'p-tosp') { S.role = 'sp'; hideToast(); render(); window.scrollTo(0, 0); }
+    else if (a === 'p-chap') { P.chap[curPart()] = +el.dataset.i; renderProg(); }
+    else if (a === 'p-tab') { P.tab[curPart()] = el.dataset.k; renderProg(); }
+    else if (a === 'p-reveal') { P.reveal = P.reveal || {}; P.reveal[el.dataset.k] = true; renderProg(); }
+    else if (a === 'p-txcheck') { var gk = pg(el.dataset.s), sx = allSecs().filter(function (x) { return x.key === el.dataset.s; })[0]; if (sx && sx.prac) { gk.txr = checkText(sx.prac, gk.tx || ''); render(); } }
+    else if (a === 'p-ans') { pg(el.dataset.s).a[el.dataset.t] = +el.dataset.i; renderProg(); }
+    else if (a === 'p-ti') { P.ti = P.ti || {}; P.ti[el.dataset.s] = Math.max(0, (P.ti[el.dataset.s] || 0) + (+el.dataset.d)); renderProg(); }
+    else if (a === 'p-tj') { P.ti = P.ti || {}; P.ti[el.dataset.s] = +el.dataset.i; renderProg(); }
+    else if (a === 'p-send') { pg(el.dataset.s).sent = true; renderProg(); }
+    else if (a === 'p-dl-json') exportJson();
+    else if (a === 'p-dl-txt') exportTxt();
+    persist();
+  }
+  function initCaps() { if (!window.claude || !window.claude.use) return; window.claude.use('sample').then(function (v) { S.cap.sample = v || null; }).catch(function () {}); }
+  document.addEventListener('dragover', function (e) { var d = e.target.closest && e.target.closest('#drop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
+  document.addEventListener('dragleave', function (e) { var d = e.target.closest && e.target.closest('#drop'); if (d) d.classList.remove('over'); });
+  document.addEventListener('drop', function (e) { var d = e.target.closest && e.target.closest('#drop'); if (d) { e.preventDefault(); d.classList.remove('over'); [].slice.call(e.dataTransfer.files).forEach(addFile); } });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'pfile') { [].slice.call(t.files).forEach(addFile); t.value = ''; }
+    else if (t.dataset && t.dataset.pc) { var g = pg(t.dataset.s); (t.dataset.pc === '3' ? g.c3 : g.c4)[t.dataset.i] = t.checked; renderProg(); persist(); }
+    else if (t.dataset && (t.dataset.mt || t.dataset.p4)) persist();
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.dataset && t.dataset.mt) { var m = P.mats.filter(function (x) { return x.id === t.dataset.mt; })[0]; if (m) m.text = t.value; }
+    if (t.dataset && t.dataset.p4) pg(t.dataset.p4).n4 = t.value;
+    if (t.dataset && t.dataset.tx) { pg(t.dataset.tx).tx = t.value; var cb = $('#txbtn'); if (cb) cb.disabled = t.value.trim().length < 10; }
+    if (t.id === 'askq') { var ab = $('#askbtn'); if (ab) ab.disabled = !t.value.trim(); }
+  });
+
+  /* ---- события ---- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-go],[data-act],[data-role],#mbtn,#tx,#tl'); if (!el) return;
+    if (el.id === 'mbtn') { S.menu = !S.menu; render(); return; }
+    if (el.id === 'tx') { hideToast(); return; }
+    if (el.id === 'tl') { hideToast(); if (el.dataset.to === 'mgr4') { S.role = 'mgr'; go(4); } else if (el.dataset.to === 'sp') { S.role = 'sp'; render(); window.scrollTo(0, 0); } return; }
+    if (el.dataset.role) { S.role = el.dataset.role; hideToast(); render(); window.scrollTo(0, 0); armToast(); return; }
+    if (el.dataset.go) { go(+el.dataset.go); return; }
+    var a = el.dataset.act, i = +el.dataset.i;
+    if (a && a.indexOf('p-') === 0) { pAct(a, el); return; }
+    if (a === 'vac-next') { S.vacDone = true; go(2); }
+    else if (a === 'approve') { S.approved = true; render(); persist(); }
+    else if (a === 'disp') { if (S.disp[i] === null) { S.disp[i] = el.dataset.v === '1'; addMgrRule(S.disp[i] ? DISP[i].yes : DISP[i].no, 'Ответы на спорные вопросы', 'Ответ на спорный вопрос'); } render(); persist(); }
+    else if (a === 'inv') { S.inv[i] = true; render(); }
+    else if (a === 'lec') { S.spView = 'lec'; S.lec = i; render(); window.scrollTo(0, 0); }
+    else if (a === 'lecdone') { S.readLec[S.lec] = true; if (S.lec < LECT.length - 1) { S.lec++; } else { S.spView = 'task'; } render(); window.scrollTo(0, 0); }
+    else if (a === 'totask') { S.spView = 'task'; render(); window.scrollTo(0, 0); }
+    else if (a === 'retry') { S.spStage = 'ask'; S.spRes = null; render(); }
+    else if (a === 'send') { checkAnswer(); }
+    else if (a === 'send_old') { var v = $('#spa'); S.spAns = v ? v.value : ''; S.spStage = 'check'; render(); later(function () { S.spStage = 'result'; if (S.role === 'sp') render(); }, 1500); }
+    else if (a === 'next') { S.sp++; S.spDone++; S.spStage = 'ask'; S.spAns = ''; S.spRes = null; if (S.spDone >= 12) S.spDone = 11; render(); window.scrollTo(0, 0); }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.id === 'spa') S.spAns = t.value;
+    if (t.dataset.v) S.vac[t.dataset.v] = t.value;
+    if (t.dataset.chk !== undefined) S.chk[t.dataset.chk] = t.checked;
+  });
+  document.addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.chk !== undefined) S.chk[t.dataset.chk] = t.checked; });
+  $('#tl').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } });
+
+  /* ---- уведомления в стиле Telegram ---- */
+  var toast = $('#toast'), toastTimer = 0;
+  function showToast(text, to) { $('#tt').textContent = text; $('#tl').dataset.to = to; toast.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 3500); }
+  function hideToast() { toast.classList.remove('on'); clearTimeout(toastTimer); }
+  function armToast() {
+    var role = S.role; if (S.toastShown[role] || role === 'mgr') return;
+    later(function () {
+      if (S.role !== role || S.toastShown[role]) return;
+      S.toastShown[role] = true;
+      if (role === 'mgr') showToast('Спорный случай, нужен ваш ответ', 'mgr4'); else showToast('Новое задание', 'sp');
+    }, role === 'mgr' ? 9000 : 6000);
+  }
+  restore(); render(); armToast();
+})();
+</script>
+</body>
+</html>
